@@ -25,6 +25,9 @@
         {% endif %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'tickets.list_tickets' }}" href="{{ url_for('tickets.list_tickets') }}">Tickets</a></li>
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'tickets.create_ticket' }}" href="{{ url_for('tickets.create_ticket') }}">Create ticket</a></li>
+        {% if current_user.role in ('support', 'admin') and has_endpoint('member2_auth.my_tickets') %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member2_auth.my_tickets' }}" href="{{ url_for('member2_auth.my_tickets') }}">My tickets</a></li>
+        {% endif %}
         {% if current_user.role == 'admin' and has_endpoint('member2_auth.list_users') %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member2_auth.list_users' }}" href="{{ url_for('member2_auth.list_users') }}">Users</a></li>
         {% endif %}

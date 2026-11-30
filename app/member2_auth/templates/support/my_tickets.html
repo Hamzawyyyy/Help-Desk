@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, priority_badge %}
+{% block title %}My assigned tickets · HelpDesk{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">My assigned tickets</h1>
+  {% if show_all %}
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('member2_auth.my_tickets') }}">Hide resolved</a>
+  {% else %}
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('member2_auth.my_tickets', show='all') }}">Show resolved too</a>
+  {% endif %}
+</div>
+<p class="text-muted">Tickets assigned to you{% if not show_all %} that are not resolved yet{% endif %}, most urgent first.</p>
+{% if tickets %}
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th scope="col">Ticket</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Category</th><th scope="col">Creator</th><th scope="col">Created (UTC)</th></tr></thead>
+<tbody>
+{% for ticket in tickets %}
+<tr>
+<td><a href="{{ url_for('tickets.ticket_detail', ticket_id=ticket.id) }}">#{{ ticket.id }} {{ ticket.title }}</a></td>
+<td>{{ priority_badge(ticket.priority) }}</td>
+<td>{{ status_badge(ticket.status) }}</td>
+<td>{{ ticket.category }}</td>
+<td>{{ ticket.creator.username }}</td>
+<td>{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}
+<div class="alert alert-info">No tickets are assigned to you{% if not show_all %} right now{% endif %}.</div>
+{% endif %}
+{% endblock %}

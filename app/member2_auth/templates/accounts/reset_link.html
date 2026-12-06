@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Reset link · CampusHub{% endblock %}
+{% block content %}
+<h1>Reset link for {{ user.username }}</h1>
+<p>Give this link to <strong>{{ user.email }}</strong> privately. It works <strong>once</strong> and expires in <strong>30 minutes</strong>.</p>
+<div class="input-group mb-3 col-lg-8">
+  <input class="form-control" id="reset-link" value="{{ link }}" readonly>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('member2_auth.list_users') }}">Back to users</a>
+{% endblock %}

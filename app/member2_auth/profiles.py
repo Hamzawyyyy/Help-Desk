@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models import Ticket
 from . import bp
-from .models import USER_TYPES, Department, profile_for, all_departments
+from .models import USER_TYPES, Department, profile_for, all_departments, record_audit
 from .permissions import admin_required, STAFF_ROLES
 
 UNIVERSITY_ID_PATTERN = r"[A-Za-z0-9-]{0,20}"
@@ -82,6 +82,7 @@ def change_password():
         flash("The new password must be different from the current one.", "warning")
     else:
         current_user.set_password(new)
+        record_audit("password_changed", target=current_user, actor=current_user)
         db.session.commit()
         flash("Password changed.", "success")
     return redirect(url_for("member2_auth.profile"))

@@ -78,3 +78,22 @@ def record_audit(action, target=None, details="", actor=None):
     db.session.add(AuditLog(action=action, details=details[:200],
                             actor_id=actor.id if actor is not None else None,
                             target_id=target.id if target is not None else None))
+
+
+class Setting(db.Model):
+    """Simple on/off switches that admins control (e.g. auto-assignment)."""
+    key = db.Column(db.String(40), primary_key=True)
+    value = db.Column(db.String(40), nullable=False)
+
+
+def get_setting(key, default="off"):
+    row = db.session.get(Setting, key)
+    return row.value if row is not None else default
+
+
+def set_setting(key, value):
+    row = db.session.get(Setting, key)
+    if row is None:
+        db.session.add(Setting(key=key, value=value))
+    else:
+        row.value = value

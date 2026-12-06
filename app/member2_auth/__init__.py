@@ -13,7 +13,7 @@ def init_app(app):
     # Local demo only: write forgot-password links to the server log. OFF unless you set
     # the environment variable RESET_LINKS_IN_LOG=1 on your own computer. Never on the live site.
     app.config.setdefault("RESET_LINKS_IN_LOG", os.environ.get("RESET_LINKS_IN_LOG") == "1")
-    from . import models, routes, support, profiles, accounts  # noqa: F401  (tables and pages)
+    from . import models, routes, support, profiles, accounts, teams  # noqa: F401  (tables and pages)
     app.register_blueprint(bp)
     from .commands import seed_demo, set_role, seed_campus
     app.cli.add_command(seed_demo)

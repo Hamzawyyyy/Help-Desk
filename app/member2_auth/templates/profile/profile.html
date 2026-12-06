@@ -37,11 +37,17 @@
         </select>
         <label class="form-label" for="university_id">University ID</label>
         <input class="form-control mb-3" id="university_id" name="university_id" maxlength="20" value="{{ profile.university_id }}">
+        {% if team_locked %}
+        <p class="form-label mb-1">Department (team)</p>
+        <p class="mb-3"><strong>{{ profile.department.name if profile.department else '—' }}</strong>
+          <span class="d-block small text-muted">Your team is managed by an admin on the Workload page.</span></p>
+        {% else %}
         <label class="form-label" for="department_id">Department</label>
         <select class="form-select mb-3" id="department_id" name="department_id">
           <option value="">— none —</option>
           {% for department in departments %}<option value="{{ department.id }}" {% if profile.department_id == department.id %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
         </select>
+        {% endif %}
         <label class="form-label" for="phone">Phone</label>
         <input class="form-control mb-3" id="phone" name="phone" maxlength="20" value="{{ profile.phone }}">
         <button class="btn btn-primary">Save details</button>

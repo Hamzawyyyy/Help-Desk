@@ -11,6 +11,7 @@ from .permissions import admin_required, STAFF_ROLES
 
 UNIVERSITY_ID_PATTERN = r"[A-Za-z0-9-]{0,20}"
 PHONE_PATTERN = r"[0-9+ ()-]{0,20}"
+TEAM_MANAGED_ROLES = ("support",)       # technicians: their department is set by an admin
 
 
 def ticket_stats(user):
@@ -32,7 +33,8 @@ def profile():
     user_profile = profile_for(current_user)
     db.session.commit()
     return render_template("profile/profile.html", profile=user_profile, user_types=USER_TYPES,
-                           departments=all_departments(), stats=ticket_stats(current_user))
+                           departments=all_departments(), stats=ticket_stats(current_user),
+                           team_locked=current_user.role in TEAM_MANAGED_ROLES)
 
 
 @bp.post("/profile")
@@ -42,17 +44,24 @@ def update_profile():
     user_type = request.form.get("user_type", "")
     university_id = request.form.get("university_id", "").strip()
     phone = request.form.get("phone", "").strip()
-    department_id = request.form.get("department_id", "")
-    department = None
-    if re.fullmatch(r"[0-9]{1,9}", department_id):        # plain ASCII digits only
-        department = db.session.get(Department, int(department_id))
-    if user_type not in USER_TYPES:
+    department_id = request.form.get("department_id")       # None when the field is not sent
+    team_locked = current_user.role in TEAM_MANAGED_ROLES
+    if team_locked:
+        # Technicians' department is their assignment team: only admins change it (Workload page).
+        department = user_profile.department
+    else:
+        department = None
+        if department_id and re.fullmatch(r"[0-9]{1,9}", department_id):   # plain ASCII digits only
+            department = db.session.get(Department, int(department_id))
+    if team_locked and department_id is not None and department_id != str(user_profile.department_id or ""):
+        flash("Your team (department) is managed by an admin on the Workload page.", "danger")
+    elif user_type not in USER_TYPES:
         flash("Choose student or staff.", "danger")
     elif not re.fullmatch(UNIVERSITY_ID_PATTERN, university_id):
         flash("University ID can have up to 20 letters, numbers or dashes.", "danger")
     elif not re.fullmatch(PHONE_PATTERN, phone):
         flash("Phone can have up to 20 digits, spaces, +, - or brackets.", "danger")
-    elif department_id and department is None:
+    elif not team_locked and department_id and department is None:
         flash("Choose a valid department.", "danger")
     else:
         user_profile.user_type = user_type

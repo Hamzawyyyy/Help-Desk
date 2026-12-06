@@ -33,7 +33,7 @@
         {% endif %}
       </ul>
       <div class="d-flex align-items-center gap-2">
-        <span class="navbar-text text-white">{{ current_user.username }} {{ role_badge(current_user.role) }}</span>
+        <a class="navbar-text text-white text-decoration-none" href="{{ url_for('member2_auth.profile') }}" title="My profile">{{ current_user.username }} {{ role_badge(current_user.role) }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button class="btn btn-outline-light btn-sm">Log out</button>

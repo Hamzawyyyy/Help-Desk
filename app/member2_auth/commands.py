@@ -8,6 +8,7 @@ from flask.cli import with_appcontext
 from app import db
 from app.models import User
 from .permissions import ROLES
+from .models import Department, profile_for
 
 DEMO_ACCOUNTS = (
     ("admin", "admin@demo.test", "admin"),
@@ -50,3 +51,36 @@ def set_role(email, role):
     user.role = role
     db.session.commit()
     click.echo(f"{user.username} is now {role}.")
+
+CAMPUS_DEPARTMENTS = ("IT Services", "Facilities", "Library", "Student Affairs")
+DEMO_PROFILES = {
+    "admin@demo.test": ("staff", "IT Services"),
+    "support@demo.test": ("staff", "IT Services"),
+    "user1@demo.test": ("student", "Student Affairs"),
+    "user2@demo.test": ("staff", "Library"),
+}
+
+
+@click.command("seed-campus")
+@with_appcontext
+def seed_campus():
+    """Create the campus departments and give the demo accounts campus profiles."""
+    departments = {}
+    for name in CAMPUS_DEPARTMENTS:
+        department = db.session.scalar(db.select(Department).where(Department.name == name))
+        if department is None:
+            department = Department(name=name)
+            db.session.add(department)
+            click.echo(f"Created department {name}")
+        departments[name] = department
+    db.session.flush()
+    for email, (user_type, department_name) in DEMO_PROFILES.items():
+        user = db.session.scalar(db.select(User).where(User.email == email))
+        if user is None:
+            continue
+        profile = profile_for(user)
+        profile.user_type = user_type
+        profile.department = departments[department_name]
+        click.echo(f"Profile ready for {email} ({user_type}, {department_name})")
+    db.session.commit()
+    click.echo("Campus data ready.")    

@@ -9,8 +9,9 @@ bp = Blueprint("member2_auth", __name__, template_folder="templates")
 
 
 def init_app(app):
-    from . import routes, support  # noqa: F401  (adds the pages to bp)
+    from . import models, routes, support, profiles  # noqa: F401  (tables and pages)
     app.register_blueprint(bp)
-    from .commands import seed_demo, set_role
+    from .commands import seed_demo, set_role, seed_campus
     app.cli.add_command(seed_demo)
     app.cli.add_command(set_role)
+    app.cli.add_command(seed_campus)

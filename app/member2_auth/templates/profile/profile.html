@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}My profile · CampusHub{% endblock %}
+{% block content %}
+<h1 class="mb-4">My profile</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">{{ current_user.username }}</h2>
+      <p class="mb-1 text-muted">{{ current_user.email }}</p>
+      <p class="mb-3">Role: <strong>{{ current_user.role }}</strong></p>
+      <ul class="list-unstyled mb-0">
+        <li>Type: <strong>{{ profile.user_type }}</strong></li>
+        <li>University ID: <strong>{{ profile.university_id or '—' }}</strong></li>
+        <li>Department: <strong>{{ profile.department.name if profile.department else '—' }}</strong></li>
+        <li>Phone: <strong>{{ profile.phone or '—' }}</strong></li>
+      </ul>
+      <hr>
+      <h3 class="h6">My activity</h3>
+      <ul class="list-unstyled mb-0">
+        <li>Requests created: <strong>{{ stats.created }}</strong></li>
+        <li>Of them resolved: <strong>{{ stats.created_resolved }}</strong></li>
+        {% if 'assigned_open' in stats %}
+        <li>Assigned to me (open): <strong>{{ stats.assigned_open }}</strong></li>
+        <li>Assigned to me (resolved): <strong>{{ stats.assigned_resolved }}</strong></li>
+        {% endif %}
+      </ul>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Edit campus details</h2>
+      <form method="post" action="{{ url_for('member2_auth.update_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="form-label" for="user_type">I am a</label>
+        <select class="form-select mb-3" id="user_type" name="user_type">
+          {% for value in user_types %}<option value="{{ value }}" {% if value == profile.user_type %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+        <label class="form-label" for="university_id">University ID</label>
+        <input class="form-control mb-3" id="university_id" name="university_id" maxlength="20" value="{{ profile.university_id }}">
+        <label class="form-label" for="department_id">Department</label>
+        <select class="form-select mb-3" id="department_id" name="department_id">
+          <option value="">— none —</option>
+          {% for department in departments %}<option value="{{ department.id }}" {% if profile.department_id == department.id %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
+        </select>
+        <label class="form-label" for="phone">Phone</label>
+        <input class="form-control mb-3" id="phone" name="phone" maxlength="20" value="{{ profile.phone }}">
+        <button class="btn btn-primary">Save details</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Change password</h2>
+      <form method="post" action="{{ url_for('member2_auth.change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="form-label" for="current_password">Current password</label>
+        <input class="form-control mb-3" id="current_password" name="current_password" type="password" required maxlength="128" autocomplete="current-password">
+        <label class="form-label" for="new_password">New password (8–128 characters)</label>
+        <input class="form-control mb-3" id="new_password" name="new_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        <label class="form-label" for="confirm_password">Repeat new password</label>
+        <input class="form-control mb-3" id="confirm_password" name="confirm_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        <button class="btn btn-outline-primary">Change password</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

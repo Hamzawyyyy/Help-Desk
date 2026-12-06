@@ -56,16 +56,35 @@ def forgot_password():
         email = request.form.get("email", "").strip().lower()
         user = db.session.scalar(db.select(User).where(User.email == email)) if len(email) <= 254 else None
         if user is not None and not is_deactivated(user.id):
-            link = create_reset_link(user)
+            # Admins see this in the audit log and send the user a reset link privately.
             record_audit("reset_requested", target=user)
+            if current_app.config.get("RESET_LINKS_IN_LOG", False):
+                # LOCAL DEMO ONLY (off by default): a reset link is a temporary password,
+                # so it is written to the server log only when this setting is switched on.
+                link = create_reset_link(user)
+                current_app.logger.warning("LOCAL DEMO reset link for %s: %s", user.email, link)
             db.session.commit()
-            # No mail server in this project: the link goes to the server log, like an email would.
-            current_app.logger.warning("Password reset link for %s: %s", user.email, link)
         # Same answer whether or not the email exists, so nobody can discover accounts.
-        flash("If an account exists for that email, a reset link has been sent. "
-              "It is valid for 30 minutes.", "info")
+        flash("If an account exists for that email, the IT desk has been notified and will "
+              "send you a reset link privately.", "info")
         return redirect(url_for("auth.login"))
     return render_template("accounts/forgot.html")
+
+
+def consume_token(reset_id):
+    """Mark the link as used ONLY if it is still unused and not expired.
+
+    This is one conditional UPDATE, so if two requests arrive at the same time,
+    the database lets only one of them change the row (rowcount 1); the other gets 0.
+    """
+    now = utc_now()
+    result = db.session.execute(
+        db.update(PasswordResetToken)
+        .where(PasswordResetToken.id == reset_id,
+               PasswordResetToken.used_at.is_(None),
+               PasswordResetToken.expires_at >= now)
+        .values(used_at=now))
+    return result.rowcount == 1
 
 
 @bp.route("/auth/reset-password/<token>", methods=["GET", "POST"])
@@ -81,10 +100,16 @@ def reset_password(token):
             flash("Password must contain 8-128 characters.", "danger")
         elif password != confirm:
             flash("The two passwords do not match.", "danger")
+        elif not consume_token(reset.id):
+            db.session.rollback()          # someone used this link first: change nothing
+            flash("This reset link is invalid or has expired. Ask for a new one.", "danger")
+            return redirect(url_for("member2_auth.forgot_password"))
         else:
-            reset.user.set_password(password)
-            reset.used_at = utc_now()
-            record_audit("password_reset", target=reset.user)
+            # Same transaction as consume_token: the link is used up AND the password
+            # changes together in one commit, or neither happens.
+            user = db.session.get(User, reset.user_id)
+            user.set_password(password)
+            record_audit("password_reset", target=user)
             db.session.commit()
             flash("Your password was changed. You can log in now.", "success")
             return redirect(url_for("auth.login"))

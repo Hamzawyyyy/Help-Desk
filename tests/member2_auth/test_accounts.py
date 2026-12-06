@@ -23,14 +23,23 @@ def actions(app):
         return [entry.action for entry in db.session.scalars(db.select(AuditLog).order_by(AuditLog.id))]
 
 
-def test_forgot_password_gives_the_same_answer_for_any_email(client, app, users, caplog):
+def test_forgot_password_never_logs_links_by_default(client, app, users, caplog):
     for email in ("owner@example.test", "nobody@example.test"):
         response = post_form(client, "/auth/forgot-password", {"email": email})
         assert response.status_code == 302
-        assert b"If an account exists" in client.get(response.location).data
+        assert b"If an account exists" in client.get(response.location).data   # same answer for both
     with app.app_context():
-        assert db.session.query(PasswordResetToken).count() == 1     # only for the real account
-    assert "Password reset link for owner@example.test" in caplog.text
+        assert db.session.query(PasswordResetToken).count() == 0      # no link created or logged
+    assert "reset-password" not in caplog.text
+    assert actions(app) == ["reset_requested"]                        # admins see the request
+
+
+def test_local_demo_setting_logs_the_link(client, app, users, caplog):
+    app.config["RESET_LINKS_IN_LOG"] = True
+    post_form(client, "/auth/forgot-password", {"email": "owner@example.test"})
+    with app.app_context():
+        assert db.session.query(PasswordResetToken).count() == 1
+    assert "LOCAL DEMO reset link for owner@example.test" in caplog.text
 
 
 def test_token_is_stored_hashed(client, app, users):
@@ -63,6 +72,39 @@ def test_reset_rejects_bad_passwords(client, app, users):
     assert post_form(client, path_of(link), {"password": "fresh-password", "confirm_password": "other-password"}).status_code == 400
     with app.app_context():
         assert db.session.get(User, users["owner"]).check_password("test-password")
+
+
+def test_only_one_of_two_simultaneous_resets_succeeds(client, app, users, monkeypatch):
+    from app.member2_auth import accounts
+    login(client, "admin")
+    link = admin_reset_link(client, users["owner"])
+    post_form(client, "/auth/logout")
+    with app.app_context():
+        stale = db.session.scalar(db.select(PasswordResetToken))      # loaded while still unused
+        stale_id = stale.id
+    # Both submissions pass the first "is it unused?" check, as two requests at the same moment would.
+    monkeypatch.setattr(accounts, "valid_token",
+                        lambda token: db.session.get(PasswordResetToken, stale_id))
+    first = post_form(client, path_of(link), {"password": "first-password", "confirm_password": "first-password"})
+    second = post_form(client, path_of(link), {"password": "second-password", "confirm_password": "second-password"})
+    assert "/auth/login" in first.location                          # first one wins
+    assert "forgot-password" in second.location                     # second one is refused
+    with app.app_context():
+        owner = db.session.get(User, users["owner"])
+        assert owner.check_password("first-password")
+        assert not owner.check_password("second-password")
+        assert actions(app).count("password_reset") == 1
+
+
+def test_consume_token_works_only_once(app, users):
+    from app.member2_auth.accounts import consume_token, create_reset_link
+    with app.test_request_context():
+        create_reset_link(db.session.get(User, users["owner"]))
+        db.session.commit()
+        reset_id = db.session.scalar(db.select(PasswordResetToken.id))
+        assert consume_token(reset_id) is True
+        assert consume_token(reset_id) is False
+        db.session.commit()
 
 
 def test_expired_and_fake_links_are_rejected(client, app, users):
@@ -108,6 +150,7 @@ def test_admin_cannot_deactivate_self(client, app, users):
 
 
 def test_deactivated_account_gets_no_reset_link(client, app, users):
+    app.config["RESET_LINKS_IN_LOG"] = True
     login(client, "admin")
     post_form(client, f"/admin/users/{users['owner']}/deactivate")
     post_form(client, "/auth/logout")

@@ -5,13 +5,15 @@ from app import db
 from app.models import User
 from . import bp
 from .permissions import ROLES, admin_required
+from .models import DeactivatedAccount, record_audit
 
 
 @bp.get("/admin/users")
 @admin_required
 def list_users():
     all_users = db.session.scalars(db.select(User).order_by(User.username)).all()
-    return render_template("users/list.html", users=all_users, roles=ROLES)
+    deactivated = set(db.session.scalars(db.select(DeactivatedAccount.user_id)).all())
+    return render_template("users/list.html", users=all_users, roles=ROLES, deactivated=deactivated)
 
 
 @bp.post("/admin/users/<int:user_id>/role")
@@ -28,6 +30,8 @@ def change_role(user_id):
     elif user.role == new_role:
         flash(f"{user.username} already has the {new_role} role.", "info")
     else:
+        record_audit("role_changed", target=user, actor=current_user,
+                     details=f"{user.role} → {new_role}")
         user.role = new_role
         db.session.commit()
         flash(f"{user.username} is now {new_role}.", "success")

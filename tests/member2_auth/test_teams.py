@@ -119,3 +119,27 @@ def test_unusual_department_values_show_validation_message(client, users):
         response = post_form(client, f"/admin/workload/{users['agent']}/department", {"department_id": value})
         assert response.status_code == 302
         assert b"Choose a valid department." in client.get(response.location).data
+
+
+def test_technician_cannot_change_own_team_from_profile(client, app, users):
+    with app.app_context():
+        it, library = Department(name="IT Services"), Department(name="Library")
+        db.session.add_all([it, library])
+        db.session.flush()
+        profile_for(db.session.get(User, users["agent"])).department = it
+        db.session.commit()
+        it_id, library_id = it.id, library.id
+    login(client, "agent")
+    page = client.get("/profile").data
+    assert b'name="department_id"' not in page and b"managed by an admin" in page
+    for value in (str(library_id), ""):                         # switch team, or leave all teams
+        response = post_form(client, "/profile", {"user_type": "staff", "university_id": "T-1",
+                                                  "phone": "", "department_id": value})
+        assert b"managed by an admin" in client.get(response.location).data
+    post_form(client, "/profile", {"user_type": "staff", "university_id": "T-2", "phone": ""})
+    with app.app_context():
+        db.session.remove()
+        profile = profile_for(db.session.get(User, users["agent"]))
+        assert profile.department_id == it_id                    # team unchanged
+        assert profile.university_id == "T-2"                    # other details still save
+        assert not db.session.scalars(db.select(AuditLog)).all()  # nothing bypassed the audited route        

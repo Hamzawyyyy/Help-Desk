@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Departments · CampusHub{% endblock %}
+{% block content %}
+<h1>Departments</h1>
+<p class="text-muted">Campus departments that students, staff and technicians belong to.</p>
+<form method="post" action="{{ url_for('member2_auth.add_department') }}" class="d-flex gap-2 mb-4 col-lg-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label class="visually-hidden" for="name">Department name</label>
+  <input class="form-control" id="name" name="name" placeholder="e.g. IT Services" required minlength="2" maxlength="80">
+  <button class="btn btn-primary">Add</button>
+</form>
+{% if departments %}
+<ul class="list-group col-lg-6">
+  {% for department in departments %}<li class="list-group-item">{{ department.name }}</li>{% endfor %}
+</ul>
+{% else %}
+<div class="alert alert-info">No departments yet.</div>
+{% endif %}
+{% endblock %}

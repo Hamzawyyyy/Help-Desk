@@ -68,6 +68,16 @@ def test_invalid_profile_values_are_rejected(client, app, users):
     assert profile_of(app, users["owner"]) in (None, ("student", "", "", None))
 
 
+def test_unusual_department_values_show_validation_message(client, app, users):
+    login(client, "owner")
+    for bad in ("²", "١٢", "12a", "-1", " 1", "9" * 20):
+        response = post_form(client, "/profile", {"user_type": "student", "university_id": "",
+                                                  "phone": "", "department_id": bad})
+        assert response.status_code == 302, bad
+        assert b"valid department" in client.get(response.location).data
+    assert profile_of(app, users["owner"]) in (None, ("student", "", "", None))
+
+
 def test_change_password(client, app, users):
     login(client, "owner")
     post_form(client, "/profile/password", {"current_password": "test-password",

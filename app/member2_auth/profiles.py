@@ -44,9 +44,8 @@ def update_profile():
     phone = request.form.get("phone", "").strip()
     department_id = request.form.get("department_id", "")
     department = None
-    if department_id:
-        if department_id.isdigit() and len(department_id) <= 9:
-            department = db.session.get(Department, int(department_id))
+    if re.fullmatch(r"[0-9]{1,9}", department_id):        # plain ASCII digits only
+        department = db.session.get(Department, int(department_id))
     if user_type not in USER_TYPES:
         flash("Choose student or staff.", "danger")
     elif not re.fullmatch(UNIVERSITY_ID_PATTERN, university_id):

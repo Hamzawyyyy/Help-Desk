@@ -33,6 +33,9 @@
         {% if current_user.role in ('support', 'admin') and has_endpoint('member4_workflow.sla_board') %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member4_workflow.sla_board' }}" href="{{ url_for('member4_workflow.sla_board') }}">SLA board</a></li>
         {% endif %}
+        {% if current_user.role in ('support', 'admin') and has_endpoint('member1_frontend.reports') %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member1_frontend.reports' }}" href="{{ url_for('member1_frontend.reports') }}">Reports</a></li>
+        {% endif %}
         {% if current_user.role == 'admin' and has_endpoint('member2_auth.list_users') %}
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle {{ 'active' if request.endpoint and request.endpoint.startswith('member2_auth.') and request.endpoint != 'member2_auth.my_tickets' and request.endpoint != 'member2_auth.profile' }}"

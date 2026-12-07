@@ -16,5 +16,5 @@ def has_endpoint(name):
 
 
 def init_app(app):
-    from . import routes  # noqa: F401  (adds the dashboard page to bp)
+    from . import routes, portal  # noqa: F401  (dashboard page and portal helpers)
     app.register_blueprint(bp)

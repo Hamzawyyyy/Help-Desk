@@ -9,5 +9,7 @@ bp = Blueprint("member4_workflow", __name__, template_folder="templates")
 
 
 def init_app(app):
-    from . import models, rules, routes  # noqa: F401  (tables, history log, pages)
+    from . import models, rules, routes, sla  # noqa: F401  (tables, history log, pages)
     app.register_blueprint(bp)
+    app.cli.add_command(sla.escalate_overdue_command)
+    app.cli.add_command(sla.age_ticket_command)

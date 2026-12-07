@@ -51,3 +51,18 @@ class InternalNote(db.Model):
     __table_args__ = (
         db.CheckConstraint("length(trim(body)) BETWEEN 1 AND 2000", name="internal_note_body_length"),
     )
+
+
+class TicketRating(db.Model):
+    """The requester's 1-5 star rating of a resolved request (one per request)."""
+    ticket_id = db.Column(db.Integer, db.ForeignKey("ticket.id"), primary_key=True)
+    rater_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    stars = db.Column(db.Integer, nullable=False)
+    feedback = db.Column(db.String(500), nullable=False, default="")
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    ticket = db.relationship("Ticket", backref=db.backref(
+        "rating", uselist=False, cascade="all, delete-orphan"))
+    rater = db.relationship("User")
+    __table_args__ = (
+        db.CheckConstraint("stars BETWEEN 1 AND 5", name="rating_stars_range"),
+    )

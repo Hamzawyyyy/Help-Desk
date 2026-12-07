@@ -10,7 +10,8 @@ from . import rules
 def workflow_helpers():
     """Lets the ticket panel template use these rules."""
     return {"allowed_next_statuses": rules.allowed_next_statuses,
-            "describe_history": rules.describe}
+            "describe_history": rules.describe,
+            "can_reopen": rules.can_reopen}
 
 
 @bp.post("/tickets/<int:ticket_id>/status")
@@ -55,4 +56,36 @@ def add_internal_note(ticket_id):
         flash(str(error), "danger")
     else:
         flash("Internal note added.", "success")
+    return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
+
+
+@bp.post("/tickets/<int:ticket_id>/reopen")
+@login_required
+def reopen_ticket(ticket_id):
+    require_ticket_role()
+    ticket = visible_ticket(ticket_id)
+    try:
+        rules.reopen_by_requester(ticket, current_user, request.form.get("reason"))
+    except PermissionError:
+        abort(403)
+    except rules.WorkflowError as error:
+        flash(str(error), "danger")
+    else:
+        flash("Request reopened. The support team will look at it again.", "success")
+    return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
+
+
+@bp.post("/tickets/<int:ticket_id>/rating")
+@login_required
+def rate_ticket(ticket_id):
+    require_ticket_role()
+    ticket = visible_ticket(ticket_id)
+    try:
+        rules.rate_ticket(ticket, current_user, request.form.get("stars"), request.form.get("feedback"))
+    except PermissionError:
+        abort(403)
+    except rules.WorkflowError as error:
+        flash(str(error), "danger")
+    else:
+        flash("Thank you for your feedback!", "success")
     return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))

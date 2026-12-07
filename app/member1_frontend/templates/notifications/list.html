@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Notifications · CampusHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Notifications</h1>
+  {% if items %}
+  <form method="post" action="{{ url_for('member1_frontend.read_all_notifications') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+{% if items %}
+<div class="list-group shadow-sm">
+  {% for item in items %}
+  <form method="post" action="{{ url_for('member1_frontend.open_notification', notification_id=item.id) }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-start gap-3 {{ 'notification-unread' if not item.read_at }}">
+      <span class="text-start">
+        {% if not item.read_at %}<span class="badge bg-primary me-1">New</span>{% endif %}
+        {% if item.ticket_id %}<strong>#{{ item.ticket_id }}</strong> · {% endif %}{{ item.message }}
+      </span>
+      <small class="text-muted text-nowrap">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</small>
+    </button>
+  </form>
+  {% endfor %}
+</div>
+<p class="small text-muted mt-2">Showing your latest {{ items|length }} notification{{ '' if items|length == 1 else 's' }}.</p>
+{% else %}
+<div class="alert alert-info">You have no notifications yet. We'll let you know when something happens to your requests.</div>
+{% endif %}
+{% endblock %}

@@ -47,6 +47,11 @@
         {% endif %}
       </ul>
       <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
+                {% if has_endpoint('member1_frontend.notifications') %}
+        {% set unread = unread_notification_count() %}
+        <a class="btn btn-sm {{ 'btn-warning' if unread else 'btn-outline-light' }} position-relative" href="{{ url_for('member1_frontend.notifications') }}"
+           aria-label="Notifications{{ ', ' ~ unread ~ ' unread' if unread }}">🔔{% if unread %} <span class="badge bg-danger" id="unread-count">{{ unread if unread < 100 else '99+' }}</span>{% endif %}</a>
+        {% endif %}
         <a class="navbar-text text-white text-decoration-none" href="{{ url_for('member2_auth.profile') }}" title="My profile">{{ current_user.username }} {{ role_badge(current_user.role) }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

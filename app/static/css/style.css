@@ -50,3 +50,6 @@ main h1 { font-weight: 600; }
   body { background: #fff; }
   .card { box-shadow: none; }
 }
+
+/* Notifications */
+.notification-unread { background: #eef3ff; font-weight: 500; }

@@ -53,3 +53,11 @@ main h1 { font-weight: 600; }
 
 /* Notifications */
 .notification-unread { background: #eef3ff; font-weight: 500; }
+
+/* Reports: a simple bar chart made only with CSS */
+.trend { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 1px solid #ccd; }
+.trend-day { flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%; }
+.trend-bar { flex: 1; min-height: 1px; border-radius: 2px 2px 0 0; }
+.trend-created, .legend-created { background: var(--campus-primary); }
+.trend-resolved, .legend-resolved { background: var(--campus-accent); }
+.legend { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; vertical-align: middle; }

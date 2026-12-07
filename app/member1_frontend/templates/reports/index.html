@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Reports · CampusHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="mb-0">Reports</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <div class="btn-group" role="group" aria-label="Time range">
+      {% for days in ranges %}
+      <a class="btn btn-sm {{ 'btn-primary' if days == report.days else 'btn-outline-primary' }}"
+         href="{{ url_for('member1_frontend.reports', days=days) }}"{% if days == report.days %} aria-current="page"{% endif %}>Last {{ days }} days</a>
+      {% endfor %}
+    </div>
+    {% if current_user.role == 'admin' %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('member1_frontend.export_report', days=report.days) }}">Download CSV</a>
+    {% endif %}
+  </div>
+</div>
+<p class="text-muted">From {{ report.since.strftime('%Y-%m-%d') }} until now (UTC).</p>
+
+<div class="row g-3 mb-4">
+  {% set tiles = [
+    ('Requests created', report.created, 'tile-created'),
+    ('Requests resolved', report.resolved, 'tile-resolved'),
+    ('Open right now', report.open_now, 'tile-open'),
+    ('Average time to resolve', (report.avg_hours ~ ' h') if report.avg_hours is not none else '—', 'tile-hours'),
+    ('Resolved within SLA', (report.sla_percent ~ '%') if report.sla_percent is not none else '—', 'tile-sla'),
+    ('Average rating', (report.rating_avg ~ ' / 5') if report.rating_avg is not none else '—', 'tile-rating'),
+  ] %}
+  {% for label, value, tile_id in tiles %}
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card stat-card h-100"><div class="card-body">
+      <div class="text-muted small">{{ label }}</div><div class="fs-3 fw-bold" id="{{ tile_id }}">{{ value }}</div>
+      {% if tile_id == 'tile-rating' and report.rating_count %}<div class="small text-muted">{{ report.rating_count }} rating{{ '' if report.rating_count == 1 else 's' }}</div>{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">Created and resolved per day</h2>
+  <div class="trend" role="img" aria-label="Bar chart of requests created and resolved per day">
+    {% for day in report.trend %}
+    <div class="trend-day" title="{{ day.day.strftime('%Y-%m-%d') }}: {{ day.created }} created, {{ day.resolved }} resolved">
+      <div class="trend-bar trend-created" style="height: {{ (100 * day.created / report.trend_max)|round|int }}%"></div>
+      <div class="trend-bar trend-resolved" style="height: {{ (100 * day.resolved / report.trend_max)|round|int }}%"></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="small mt-2"><span class="legend legend-created"></span> Created <span class="legend legend-resolved ms-3"></span> Resolved</div>
+</div></div>
+
+<div class="row g-4 mb-4">
+  {% for title, rows in (('By category', report.by_category), ('By priority', report.by_priority)) %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">{{ title }}</h2>
+    {% for name, count, share in rows %}
+    <div class="mb-2">
+      <div class="d-flex justify-content-between small"><span>{{ name }}</span><span>{{ count }} ({{ share }}%)</span></div>
+      <div class="progress" role="progressbar" aria-label="{{ name }}" aria-valuenow="{{ share }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ share }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div></div></div>
+  {% endfor %}
+</div>
+
+<div class="card"><div class="card-body">
+  <h2 class="h5">Technicians</h2>
+  {% if report.technicians %}
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th scope="col">Technician</th><th scope="col">Assigned (new)</th><th scope="col">Resolved</th><th scope="col">Average rating</th></tr></thead>
+    <tbody>
+    {% for row in report.technicians %}
+    <tr><td>{{ row.user.username }}</td><td>{{ row.assigned }}</td><td>{{ row.resolved }}</td>
+        <td>{{ row.rating ~ ' / 5' if row.rating is not none else '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="text-muted mb-0">There are no support agents yet.</p>
+  {% endif %}
+</div></div>
+{% endblock %}

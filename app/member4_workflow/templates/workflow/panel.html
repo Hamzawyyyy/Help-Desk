@@ -1,4 +1,14 @@
 {# Member 4 — shown at the bottom of the ticket page #}
+{% set sla = sla_info(ticket) %}
+<section class="mb-4 mt-4" aria-labelledby="sla-heading">
+<h2 id="sla-heading" class="h4">Service level (SLA)</h2>
+<p class="mb-1"><span class="badge {{ sla.badge }}">{{ sla.label }}</span>
+{% if current_user.role in ('support', 'admin') and sla.escalation %}<span class="badge bg-danger">Escalated</span>{% endif %}
+<span class="ms-1">Resolve within <strong>{{ sla.hours }}h</strong> ({{ ticket.priority }} priority) — due {{ sla.due.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+{% if sla.detail %}<span class="text-muted small">· {{ sla.detail }}</span>{% endif %}</p>
+{% if current_user.role in ('support', 'admin') %}<a class="small" href="{{ url_for('member4_workflow.sla_board') }}">Open the SLA board</a>{% endif %}
+</section>
+
 {% if current_user.role in ('support', 'admin') and allowed_next_statuses(ticket) %}
 <section class="mb-4" aria-labelledby="status-heading">
 <h2 id="status-heading" class="h4">Change status</h2>

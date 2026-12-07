@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}SLA board · CampusHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="mb-0">SLA board</h1>
+  {% if current_user.role == 'admin' %}
+  <form method="post" action="{{ url_for('member4_workflow.run_escalation') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-danger">Escalate overdue requests</button>
+  </form>
+  {% endif %}
+</div>
+<p class="text-muted">Every request must be resolved within
+  {% for priority, hours in sla_hours.items() %}<strong>{{ hours }}h</strong> ({{ priority }}){{ ', ' if not loop.last else '' }}{% endfor %},
+  counted from when it was created.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="card border-danger"><div class="card-body">
+    <div class="text-muted small">Overdue</div><div class="fs-3 fw-bold" id="count-overdue">{{ counts.overdue }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card border-warning"><div class="card-body">
+    <div class="text-muted small">Due soon</div><div class="fs-3 fw-bold" id="count-due-soon">{{ counts.due_soon }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card border-success"><div class="card-body">
+    <div class="text-muted small">On track</div><div class="fs-3 fw-bold" id="count-on-track">{{ counts.on_track }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card"><div class="card-body">
+    <div class="text-muted small">Resolved in time (last 30 days)</div>
+    <div class="fs-3 fw-bold">{% if resolved_count %}{{ (100 * met_count / resolved_count)|round|int }}%{% else %}—{% endif %}</div>
+    <div class="small text-muted">{{ met_count }} of {{ resolved_count }}</div></div></div></div>
+</div>
+
+{% if rows %}
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th scope="col">Request</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Assigned</th><th scope="col">Due (UTC)</th><th scope="col">SLA</th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr>
+<td><a href="{{ url_for('tickets.ticket_detail', ticket_id=row.ticket.id) }}">#{{ row.ticket.id }} {{ row.ticket.title }}</a>
+  {% if row.sla.escalation %}<span class="badge bg-danger ms-1">Escalated</span>{% endif %}</td>
+<td>{{ row.ticket.priority }}</td>
+<td>{{ row.ticket.status }}</td>
+<td>{{ row.ticket.assigned_to.username if row.ticket.assigned_to else 'Unassigned' }}</td>
+<td>{{ row.sla.due.strftime('%Y-%m-%d %H:%M') }}</td>
+<td><span class="badge {{ row.sla.badge }}">{{ row.sla.label }}</span> <span class="small text-muted">{{ row.sla.detail }}</span></td>
+</tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}
+<div class="alert alert-success">There are no unresolved requests. 🎉</div>
+{% endif %}
+{% endblock %}

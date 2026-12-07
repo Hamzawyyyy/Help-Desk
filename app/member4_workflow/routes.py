@@ -40,3 +40,19 @@ def add_comment(ticket_id):
     else:
         flash("Comment added.", "success")
     return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
+
+
+@bp.post("/tickets/<int:ticket_id>/notes")
+@login_required
+def add_internal_note(ticket_id):
+    require_ticket_role()
+    if current_user.role not in rules.STAFF_ROLES:
+        abort(403)
+    ticket = visible_ticket(ticket_id)
+    try:
+        rules.add_internal_note(ticket, current_user, request.form.get("body"))
+    except rules.WorkflowError as error:
+        flash(str(error), "danger")
+    else:
+        flash("Internal note added.", "success")
+    return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))

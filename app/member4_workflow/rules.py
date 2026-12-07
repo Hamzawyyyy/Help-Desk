@@ -14,7 +14,7 @@ from flask_login import current_user
 from sqlalchemy import event, inspect
 from app import db
 from app.models import Ticket, User
-from .models import Comment, TicketHistory
+from .models import Comment, InternalNote, TicketHistory
 
 STATUSES = ("Open", "In Progress", "Resolved")
 TRANSITIONS = {
@@ -54,6 +54,20 @@ def add_comment(ticket, author, body):
     db.session.add(comment)
     db.session.commit()
     return comment
+
+
+def add_internal_note(ticket, author, body):
+    if author.role not in STAFF_ROLES:
+        raise PermissionError("Only support agents and admins can write internal notes.")
+    body = (body or "").strip()
+    if not body:
+        raise WorkflowError("An internal note cannot be empty.")
+    if len(body) > COMMENT_MAX:
+        raise WorkflowError(f"An internal note can be at most {COMMENT_MAX} characters.")
+    note = InternalNote(ticket_id=ticket.id, author_id=author.id, body=body)
+    db.session.add(note)
+    db.session.commit()
+    return note
 
 
 def describe(entry):

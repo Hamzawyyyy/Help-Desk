@@ -1,7 +1,52 @@
-/* Member 1 — shared styling for every page */
+/* Member 1 — shared styling for every page (CampusHub) */
+:root {
+  --campus-primary: #1f3b73;      /* university navy */
+  --campus-accent: #f2a900;       /* gold */
+}
 body { background: #f4f6f9; }
+
+/* Navigation */
+.bg-campus { background: var(--campus-primary); }
+.brand-tag { font-size: .7rem; font-weight: 400; opacity: .75; border: 1px solid rgba(255, 255, 255, .4);
+             border-radius: .25rem; padding: 0 .3rem; margin-left: .25rem; vertical-align: middle; }
+.navbar .nav-link.active { color: #fff; border-bottom: 2px solid var(--campus-accent); }
+.navbar-text .badge { font-size: .7rem; vertical-align: middle; }
+
+/* Accessibility: a "skip to content" link that appears when you press Tab */
+.skip-link { position: absolute; left: -999px; top: .5rem; z-index: 2000; background: #fff;
+             color: var(--campus-primary); padding: .5rem 1rem; border-radius: .25rem; }
+.skip-link:focus { left: .5rem; }
+:focus-visible { outline: 3px solid var(--campus-accent); outline-offset: 2px; }
+
+/* Cards and tables */
 .card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
 .table td, .table th { vertical-align: middle; }
 .stat-card .display-6 { font-weight: 600; }
-.navbar-text .badge { font-size: .7rem; vertical-align: middle; }
 main h1 { font-weight: 600; }
+
+/* Home page */
+.hero { background: linear-gradient(135deg, var(--campus-primary), #2f5aa8); color: #fff; }
+.hero .lead { color: rgba(255, 255, 255, .9); }
+.service-card { transition: transform .15s ease, box-shadow .15s ease; }
+.service-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, .1); }
+.service-icon { font-size: 2rem; line-height: 1; }
+
+/* Phones and small tablets */
+@media (max-width: 575.98px) {
+  main h1 { font-size: 1.6rem; }
+  .display-5 { font-size: 2rem; }
+  .table { font-size: .9rem; }
+  .btn-lg { font-size: 1rem; }
+}
+
+/* People who prefer less movement */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Printing a request: hide menus, buttons and forms */
+@media print {
+  .navbar, footer, form, .btn, .skip-link { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+}

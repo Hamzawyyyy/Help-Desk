@@ -1,30 +1,61 @@
 {% extends 'base.html' %}
-{% block title %}Home · HelpDesk{% endblock %}
+{% block title %}Home · CampusHub{% endblock %}
 {% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
-  <h1 class="display-5 fw-bold">HelpDesk</h1>
-  <p class="lead">Support Ticket Management System — report a problem, follow its progress, get it solved.</p>
+<section class="hero p-4 p-md-5 mb-4 rounded-3 shadow-sm">
+  <h1 class="display-5 fw-bold">CampusHub</h1>
+  <p class="lead mb-4">One place for every campus service — report a problem, follow its progress, get it solved.</p>
   {% if current_user.is_authenticated %}
-  {% if has_endpoint('member1_frontend.dashboard') %}
-  <a class="btn btn-primary btn-lg" href="{{ url_for('member1_frontend.dashboard') }}">Go to dashboard</a>
-  {% endif %}
-  <a class="btn btn-outline-primary btn-lg" href="{{ url_for('tickets.list_tickets') }}">View tickets</a>
-  <a class="btn btn-outline-primary btn-lg" href="{{ url_for('tickets.create_ticket') }}">Create ticket</a>
+  {% set open_count = open_request_count() %}
+  <p class="mb-3">Welcome back, <strong>{{ current_user.username }}</strong>!
+    {% if open_count %}You have <strong id="open-requests">{{ open_count }}</strong> open request{{ '' if open_count == 1 else 's' }}.{% else %}You have no open requests.{% endif %}</p>
+  <div class="d-grid d-sm-flex flex-wrap gap-2">
+    {% if has_endpoint('member1_frontend.dashboard') %}
+    <a class="btn btn-light btn-lg" href="{{ url_for('member1_frontend.dashboard') }}">Go to dashboard</a>
+    {% endif %}
+    <a class="btn btn-outline-light btn-lg" href="{{ url_for('tickets.list_tickets') }}">View tickets</a>
+    <a class="btn btn-outline-light btn-lg" href="{{ url_for('tickets.create_ticket') }}">Create ticket</a>
+  </div>
   {% else %}
-  <p>Log in or register to create and track your support tickets.</p>
-  <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
-  <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.register') }}">Register</a>
+  <p>Log in or register with your university email to send requests and track them.</p>
+  <div class="d-grid d-sm-flex gap-2">
+    <a class="btn btn-light btn-lg" href="{{ url_for('auth.login') }}">Log in</a>
+    <a class="btn btn-outline-light btn-lg" href="{{ url_for('auth.register') }}">Register</a>
+  </div>
   {% endif %}
-</div>
-<div class="row g-4">
-  <div class="col-md-4"><div class="card h-100"><div class="card-body">
-    <h2 class="h5">1. Report</h2><p class="mb-0 text-muted">Create a ticket with a title, description, category and priority.</p>
-  </div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body">
-    <h2 class="h5">2. Track</h2><p class="mb-0 text-muted">See its status, the assigned agent and every update in one place.</p>
-  </div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body">
-    <h2 class="h5">3. Resolve</h2><p class="mb-0 text-muted">Support agents work the ticket and talk to you through comments.</p>
-  </div></div></div>
-</div>
+</section>
+
+<section class="mb-5" aria-labelledby="services-heading">
+  <h2 id="services-heading" class="h3 mb-3">Campus services</h2>
+  <div class="row g-3">
+    {% for service in campus_services() %}
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card service-card h-100"><div class="card-body d-flex flex-column">
+        <div class="service-icon mb-2" aria-hidden="true">{{ service.icon }}</div>
+        <h3 class="h5">{{ service.name }}</h3>
+        <p class="text-muted flex-grow-1">{{ service.description }}</p>
+        {% if current_user.is_authenticated %}
+        <a class="btn btn-outline-primary btn-sm align-self-start" href="{{ url_for('tickets.create_ticket') }}">Send a request</a>
+        {% else %}
+        <a class="btn btn-outline-primary btn-sm align-self-start" href="{{ url_for('auth.login') }}">Log in to send a request</a>
+        {% endif %}
+      </div></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="how-heading">
+  <h2 id="how-heading" class="h3 mb-3">How it works</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <h3 class="h5">1. Report</h3><p class="mb-0 text-muted">Describe the problem, choose a category and how urgent it is.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <h3 class="h5">2. Track</h3><p class="mb-0 text-muted">See its status, who is working on it and its deadline in one place.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+      <h3 class="h5">3. Resolve</h3><p class="mb-0 text-muted">Talk to the team through comments, then rate the help you got.</p>
+    </div></div></div>
+  </div>
+</section>
 {% endblock %}

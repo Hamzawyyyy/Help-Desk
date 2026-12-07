@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}HelpDesk{% endblock %}</title>
+  <meta name="description" content="CampusHub — the campus services portal: report a problem and follow it until it is solved.">
+  <title>{% block title %}CampusHub{% endblock %}</title>
   <link rel="icon" href="data:,">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="d-flex flex-column min-vh-100">
+<a class="skip-link" href="#main">Skip to main content</a>
 {% from '_macros.html' import role_badge %}
-<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-campus sticky-top" aria-label="Main menu">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">HelpDesk</a>
+    <a class="navbar-brand fw-semibold" href="{{ url_for('home') }}">🏛️ CampusHub <span class="brand-tag d-none d-sm-inline">HelpDesk</span></a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
             aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -28,11 +30,23 @@
         {% if current_user.role in ('support', 'admin') and has_endpoint('member2_auth.my_tickets') %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member2_auth.my_tickets' }}" href="{{ url_for('member2_auth.my_tickets') }}">My tickets</a></li>
         {% endif %}
+        {% if current_user.role in ('support', 'admin') and has_endpoint('member4_workflow.sla_board') %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member4_workflow.sla_board' }}" href="{{ url_for('member4_workflow.sla_board') }}">SLA board</a></li>
+        {% endif %}
         {% if current_user.role == 'admin' and has_endpoint('member2_auth.list_users') %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member2_auth.list_users' }}" href="{{ url_for('member2_auth.list_users') }}">Users</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {{ 'active' if request.endpoint and request.endpoint.startswith('member2_auth.') and request.endpoint != 'member2_auth.my_tickets' and request.endpoint != 'member2_auth.profile' }}"
+             href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('member2_auth.list_users') }}">Users</a></li>
+            {% if has_endpoint('member2_auth.list_departments') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.list_departments') }}">Departments</a></li>{% endif %}
+            {% if has_endpoint('member2_auth.workload') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.workload') }}">Workload</a></li>{% endif %}
+            {% if has_endpoint('member2_auth.audit_log') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.audit_log') }}">Audit log</a></li>{% endif %}
+          </ul>
+        </li>
         {% endif %}
       </ul>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
         <a class="navbar-text text-white text-decoration-none" href="{{ url_for('member2_auth.profile') }}" title="My profile">{{ current_user.username }} {{ role_badge(current_user.role) }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -48,7 +62,7 @@
     </div>
   </div>
 </nav>
-<main class="container py-5 flex-grow-1">
+<main id="main" class="container py-4 py-md-5 flex-grow-1" tabindex="-1">
   {% for category, message in get_flashed_messages(with_categories=true) %}
   <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
@@ -56,7 +70,10 @@
   {% block content %}{% endblock %}
 </main>
 <footer class="py-3 border-top bg-white">
-  <div class="container small text-muted">HelpDesk — Support Ticket Management System</div>
+  <div class="container d-flex flex-column flex-sm-row justify-content-between gap-1 small text-muted">
+    <span>CampusHub — Campus Services Portal</span>
+    <span>Powered by the HelpDesk ticket system</span>
+  </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>

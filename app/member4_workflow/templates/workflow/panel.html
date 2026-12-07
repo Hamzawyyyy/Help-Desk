@@ -25,6 +25,51 @@
 </section>
 {% endif %}
 
+{% if ticket.rating %}
+<section class="mb-4" aria-labelledby="rating-heading">
+<h2 id="rating-heading" class="h4">Requester rating</h2>
+<p class="mb-1"><span class="text-warning fs-5" aria-hidden="true">{{ '★' * ticket.rating.stars }}{{ '☆' * (5 - ticket.rating.stars) }}</span>
+<span class="ms-1"><strong>{{ ticket.rating.stars }}/5</strong></span></p>
+{% if ticket.rating.feedback %}<p class="text-break mb-0" style="white-space: pre-wrap">{{ ticket.rating.feedback }}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if ticket.status == 'Resolved' and current_user.id == ticket.creator_id %}
+<section class="mb-4" aria-labelledby="feedback-heading">
+<h2 id="feedback-heading" class="h4">Was your request solved?</h2>
+<div class="row g-4">
+{% if not ticket.rating %}
+<div class="col-lg-6">
+<form method="post" action="{{ url_for('member4_workflow.rate_ticket', ticket_id=ticket.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<fieldset class="mb-2"><legend class="form-label fs-6">Rate the support you got</legend>
+{% for value in range(5, 0, -1) %}
+<div class="form-check form-check-inline">
+<input class="form-check-input" type="radio" name="stars" id="stars-{{ value }}" value="{{ value }}" required>
+<label class="form-check-label" for="stars-{{ value }}">{{ value }} ★</label>
+</div>
+{% endfor %}
+</fieldset>
+<label class="form-label" for="feedback">Feedback (optional)</label>
+<textarea class="form-control mb-2" id="feedback" name="feedback" rows="2" maxlength="500"></textarea>
+<button class="btn btn-primary btn-sm">Send rating</button>
+</form>
+</div>
+{% endif %}
+{% if can_reopen(ticket, current_user) %}
+<div class="col-lg-6">
+<form method="post" action="{{ url_for('member4_workflow.reopen_ticket', ticket_id=ticket.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label class="form-label" for="reopen-reason">Still not working? Tell us why and reopen it</label>
+<textarea class="form-control mb-2" id="reopen-reason" name="reason" rows="2" minlength="5" maxlength="500" required></textarea>
+<button class="btn btn-outline-danger btn-sm">Reopen request</button>
+</form>
+</div>
+{% endif %}
+</div>
+</section>
+{% endif %}
+
 {% if current_user.role in ('support', 'admin') %}
 <section class="mb-4 p-3 rounded border border-warning bg-warning-subtle" aria-labelledby="notes-heading">
 <h2 id="notes-heading" class="h4">Internal notes ({{ ticket.internal_notes|length }})</h2>

@@ -36,3 +36,18 @@ class TicketEscalation(db.Model):
     reason = db.Column(db.String(200), nullable=False, default="")
     ticket = db.relationship("Ticket", backref=db.backref(
         "escalation", uselist=False, cascade="all, delete-orphan"))
+
+
+class InternalNote(db.Model):
+    """A note only support agents and admins can see (never shown to the requester)."""
+    id = db.Column(db.Integer, primary_key=True)
+    ticket_id = db.Column(db.Integer, db.ForeignKey("ticket.id"), nullable=False, index=True)
+    author_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    ticket = db.relationship("Ticket", backref=db.backref(
+        "internal_notes", order_by="InternalNote.id", cascade="all, delete-orphan"))
+    author = db.relationship("User")
+    __table_args__ = (
+        db.CheckConstraint("length(trim(body)) BETWEEN 1 AND 2000", name="internal_note_body_length"),
+    )

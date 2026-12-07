@@ -27,3 +27,12 @@ class Comment(db.Model):
     __table_args__ = (
         db.CheckConstraint("length(trim(body)) BETWEEN 1 AND 2000", name="comment_body_length"),
     )
+
+
+class TicketEscalation(db.Model):
+    """A ticket that missed its SLA deadline while still unresolved (one row per ticket)."""
+    ticket_id = db.Column(db.Integer, db.ForeignKey("ticket.id"), primary_key=True)
+    escalated_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    reason = db.Column(db.String(200), nullable=False, default="")
+    ticket = db.relationship("Ticket", backref=db.backref(
+        "escalation", uselist=False, cascade="all, delete-orphan"))

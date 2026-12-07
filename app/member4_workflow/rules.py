@@ -63,6 +63,8 @@ def describe(entry):
         return f"{who} created the ticket"
     if entry.field == "assigned_to":
         return f"{who} assigned the ticket to {entry.new_value or 'nobody'}"
+    if entry.field == "escalated":
+        return f"Escalated: {entry.new_value}"
     if entry.field == "description":
         return f"{who} edited the description"
     return f"{who} changed {entry.field} from “{entry.old_value}” to “{entry.new_value}”"

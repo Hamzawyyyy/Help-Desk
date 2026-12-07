@@ -54,6 +54,8 @@ def create_app(test_config=None):
     member4_workflow.init_app(app)
     from app import member1_frontend
     member1_frontend.init_app(app)
+    from app import member5_platform
+    member5_platform.init_app(app)
 
     @app.cli.command("init-db")
     def init_db():

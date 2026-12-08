@@ -11,7 +11,7 @@ def test_home_is_the_campushub_portal(client):
     page = client.get("/").data
     assert b"<title>Home \xc2\xb7 CampusHub</title>" in page
     assert b"Campus services" in page and b"How it works" in page
-    assert b"Log in to send a request" in page            # visitors are sent to log in first
+    assert b"Log in to create a ticket" in page           # visitors are sent to log in first
 
 
 def test_default_services_when_no_departments(app):
@@ -53,7 +53,7 @@ def test_logged_in_home_shows_open_request_count(client, app, users):
     page = client.get("/").data
     assert b"Welcome back, <strong>owner</strong>" in page
     assert b'<strong id="open-requests">2</strong> open requests' in page
-    assert b"Send a request" in page
+    assert page.count(b'href="/tickets/new">Create ticket</a>') >= 4     # one button per service card
 
 
 def test_no_open_requests_message(client, users):
@@ -108,3 +108,23 @@ def test_home_works_before_tables_exist(app):
     assert page.status_code == 200 and b"IT Services" in page.data
     with app.app_context():
         db.create_all()
+
+
+def test_services_show_the_admins_icon_and_description(client, app):
+    from app.member2_auth.models import Department
+    with app.app_context():
+        db.session.add_all([Department(name="Sports Center", icon="🏟️", description="Gym and courts."),
+                            Department(name="IT Services", icon="🔐", description="Accounts and passwords.")])
+        db.session.commit()
+    page = client.get("/").data.decode()
+    assert "🏟️" in page and "Gym and courts." in page
+    assert "🔐" in page and "Accounts and passwords." in page          # the admin's text wins
+    assert "Wi-Fi, university accounts" not in page and "Questions and requests" not in page
+
+
+def test_service_buttons_use_create_ticket_wording(client, users):
+    page = client.get("/").data
+    assert b"Send a request" not in page and b"send a request" not in page
+    login(client, "owner")
+    page = client.get("/").data
+    assert b"Send a request" not in page and b'href="/tickets/new">Create ticket</a>' in page        

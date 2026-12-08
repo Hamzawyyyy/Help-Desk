@@ -57,17 +57,42 @@ Every member keeps their tests in their own folder inside `tests/`.
 | `tests/member2_auth/` | Admin users page, role rules, demo-account commands | Member 2 |
 | `tests/member4_workflow/` | Status rules, change history, comments | Member 4 |
 | `tests/member1_frontend/` | Menu, layout, restyled pages, dashboard | Member 1 |
-| `tests/member5_testing/` | All features together, following the demo path | Member 5 |
+| `tests/member5_testing/` | All features together (Phase 1 and Phase 2 journeys), migrations, room booking and approval, deploy hook | Member 5 |
 | `tests/test_workflow_http.py` | The demo over real HTTP | Integration |
 
 ## 4. Continuous integration
 
 `.github/workflows/tests.yml` runs on every push and every pull request.
 It installs the requirements and runs the whole suite with a coverage report
-on Python 3.12 and 3.13. A pull request is merged only when both checks are
-green.
+on Python 3.12 and 3.13, then builds a fresh database with the migrations,
+runs them a second time (must say "Database is up to date.") and checks that
+nothing is pending. A pull request is merged only when both checks are green.
+A newer push to the same branch cancels the older run.
 
-## 5. Before opening a pull request
+## 5. Continuous deployment
+
+`.github/workflows/deploy.yml` starts when "Python Tests" finishes **successfully
+for a push to main** (that is, after a pull request is merged). It sends a
+signed request to the live site's `/ops/deploy` page, which runs
+`git pull --ff-only`, the migrations, and touches the WSGI file so
+PythonAnywhere reloads the app.
+
+Setup (once, by the owner of the live site):
+
+1. Make a long random secret: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+2. PythonAnywhere → Web → WSGI configuration file: add
+   `os.environ["DEPLOY_SECRET"] = "<the secret>"` and
+   `os.environ["DEPLOY_WSGI_FILE"] = "/var/www/<username>_pythonanywhere_com_wsgi.py"`
+   next to SECRET_KEY, then Reload.
+3. GitHub → Settings → Secrets and variables → Actions → New repository secret:
+   `DEPLOY_URL` = `https://<username>.pythonanywhere.com/ops/deploy` and
+   `DEPLOY_SECRET` = the same secret.
+
+Without these secrets the workflow only prints a notice, and without
+DEPLOY_SECRET on the server `/ops/deploy` does not exist (404). Never put the
+secret in the code or in a commit.
+
+## 6. Before opening a pull request
 
 1. `git switch main` and `git pull origin main`, then update your branch.
 2. Run `python -m pytest` and make sure everything passes.

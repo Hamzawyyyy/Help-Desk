@@ -24,8 +24,16 @@ To give a real account a role without the Python shell:
 python -m flask --app run set-role someone@example.com support
 ```
 
-After pulling changes that add new tables (for example comments and history),
-run `python -m flask --app run init-db` again. It only adds missing tables.
+After pulling changes, update your database with the migrations:
+
+```powershell
+python -m flask --app run db-status    # what is applied / pending
+python -m flask --app run db-upgrade   # apply what is pending (safe to run again)
+```
+
+`db-upgrade` creates missing tables **and** can change existing tables (new
+columns, indexes) without losing data, which `init-db` cannot do. To add a
+migration, see the instructions at the top of `app/member5_platform/migrations.py`.
 
 ## 2. Run the tests
 

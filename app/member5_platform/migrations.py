@@ -16,7 +16,7 @@ a table that already exists (new column, index, data fix) needs one.
 
 How to add a migration (for example a new column on an existing table):
 
-    @migration("0004_ticket_department", "Add ticket.department_id")
+    @migration("0005_ticket_department", "Add ticket.department_id")
     def ticket_department(conn):
         add_column(conn, "ticket", "department_id", "INTEGER REFERENCES department (id)")
 
@@ -104,6 +104,23 @@ def booking_approval(conn):
     add_column(conn, "booking", "decision_note", "VARCHAR(200) NOT NULL DEFAULT ''")
     if table_exists(conn, "room"):
         conn.execute(text("UPDATE room SET needs_approval = 1 WHERE kind = 'lab'"))   # labs need approval    
+
+
+@migration("0004_department_details", "Departments get a description and an icon for the home page")
+def department_details(conn):
+    add_column(conn, "department", "description", "VARCHAR(200) NOT NULL DEFAULT ''")
+    add_column(conn, "department", "icon", "VARCHAR(8) NOT NULL DEFAULT '🏫'")
+    known = {
+        "IT Services": ("💻", "Wi-Fi, university accounts, lab computers, printers and software."),
+        "Facilities": ("🛠️", "Broken furniture, air conditioning, lighting, cleaning and room repairs."),
+        "Library": ("📚", "Borrowing, study rooms, e-resources and library account issues."),
+        "Student Affairs": ("🎓", "ID cards, certificates, activities and general student questions."),
+    }
+    if table_exists(conn, "department"):
+        for name, (icon, description) in known.items():
+            conn.execute(text("UPDATE department SET icon = :icon, description = :description "
+                              "WHERE name = :name AND description = ''"),
+                         {"icon": icon, "description": description, "name": name})
 
 
 # ---- running them -------------------------------------------------------------------

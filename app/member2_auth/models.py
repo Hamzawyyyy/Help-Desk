@@ -3,11 +3,18 @@ from app import db
 from app.models import User, utc_now
 
 USER_TYPES = ("student", "staff")
+# The icons an admin can choose for a department (shown on the home page).
+DEPARTMENT_ICONS = ("🏫", "💻", "🛠️", "📚", "🎓", "🔬", "🧪", "🏥", "🍽️", "🚌", "🏟️", "💰",
+                    "📝", "🖨️", "📶", "🔐", "🧹", "🌍", "🎨", "🎵")
+DEFAULT_ICON = "🏫"
+DESCRIPTION_MAX = 200
 
 
 class Department(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True, nullable=False)
+    description = db.Column(db.String(DESCRIPTION_MAX), nullable=False, default="", server_default="")
+    icon = db.Column(db.String(8), nullable=False, default=DEFAULT_ICON, server_default=DEFAULT_ICON)
 
     def __repr__(self):
         return f"<Department {self.name}>"

@@ -52,7 +52,12 @@ def set_role(email, role):
     db.session.commit()
     click.echo(f"{user.username} is now {role}.")
 
-CAMPUS_DEPARTMENTS = ("IT Services", "Facilities", "Library", "Student Affairs")
+CAMPUS_DEPARTMENTS = {
+    "IT Services": ("💻", "Wi-Fi, university accounts, lab computers, printers and software."),
+    "Facilities": ("🛠️", "Broken furniture, air conditioning, lighting, cleaning and room repairs."),
+    "Library": ("📚", "Borrowing, study rooms, e-resources and library account issues."),
+    "Student Affairs": ("🎓", "ID cards, certificates, activities and general student questions."),
+}
 DEMO_PROFILES = {
     "admin@demo.test": ("staff", "IT Services"),
     "support@demo.test": ("staff", "IT Services"),
@@ -66,12 +71,14 @@ DEMO_PROFILES = {
 def seed_campus():
     """Create the campus departments and give the demo accounts campus profiles."""
     departments = {}
-    for name in CAMPUS_DEPARTMENTS:
+    for name, (icon, description) in CAMPUS_DEPARTMENTS.items():
         department = db.session.scalar(db.select(Department).where(Department.name == name))
         if department is None:
-            department = Department(name=name)
+            department = Department(name=name, icon=icon, description=description)
             db.session.add(department)
             click.echo(f"Created department {name}")
+        elif not department.description:          # fill in details an admin has not written yet
+            department.icon, department.description = icon, description
         departments[name] = department
     db.session.flush()
     for email, (user_type, department_name) in DEMO_PROFILES.items():

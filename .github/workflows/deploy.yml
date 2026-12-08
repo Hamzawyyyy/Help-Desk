@@ -1,0 +1,48 @@
+# Member 5 — automatic deployment: when the tests pass on main, ask the live site to update itself.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["Python Tests"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that deployment is set up
+        id: check
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+        run: |
+          if [ -z "$DEPLOY_URL" ] || [ -z "$DEPLOY_SECRET" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DEPLOY_URL / DEPLOY_SECRET are not set, so nothing is deployed."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ask the live site to update itself
+        if: steps.check.outputs.configured == 'true'
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          body=$(printf '{"ref":"refs/heads/main","sha":"%s"}' "$SHA")
+          ts=$(date +%s)
+          sig=$(printf '%s.%s' "$ts" "$body" | openssl dgst -sha256 -hmac "$DEPLOY_SECRET" -r | cut -d' ' -f1)
+          curl --fail-with-body -sS -X POST "$DEPLOY_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-Deploy-Timestamp: $ts" \
+            -H "X-Deploy-Signature: sha256=$sig" \
+            --data "$body"

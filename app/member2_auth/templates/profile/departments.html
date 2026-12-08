@@ -2,17 +2,60 @@
 {% block title %}Departments · CampusHub{% endblock %}
 {% block content %}
 <h1>Departments</h1>
-<p class="text-muted">Campus departments that students, staff and technicians belong to.</p>
-<form method="post" action="{{ url_for('member2_auth.add_department') }}" class="d-flex gap-2 mb-4 col-lg-6">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <label class="visually-hidden" for="name">Department name</label>
-  <input class="form-control" id="name" name="name" placeholder="e.g. IT Services" required minlength="2" maxlength="80">
-  <button class="btn btn-primary">Add</button>
-</form>
+<p class="text-muted">Campus departments that students, staff and technicians belong to.
+  Their icon and description are shown on the home page under "Campus services".</p>
+
+<div class="card mb-4 col-lg-8"><div class="card-body">
+  <h2 class="h5">Add a department</h2>
+  <form method="post" action="{{ url_for('member2_auth.add_department') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row g-2">
+      <div class="col-sm-3">
+        <label class="form-label" for="icon">Icon</label>
+        <select class="form-select" id="icon" name="icon">
+          {% for icon in icons %}<option value="{{ icon }}" {% if icon == default_icon %}selected{% endif %}>{{ icon }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-9">
+        <label class="form-label" for="name">Name</label>
+        <input class="form-control" id="name" name="name" placeholder="e.g. IT Services" required minlength="2" maxlength="80">
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="description">Description <span class="text-muted small">(what people can ask this department for)</span></label>
+        <textarea class="form-control" id="description" name="description" rows="2" maxlength="{{ description_max }}"
+                  placeholder="e.g. Wi-Fi, university accounts, lab computers and printers."></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3">Add department</button>
+  </form>
+</div></div>
+
 {% if departments %}
-<ul class="list-group col-lg-6">
-  {% for department in departments %}<li class="list-group-item">{{ department.name }}</li>{% endfor %}
-</ul>
+<h2 class="h5">Existing departments</h2>
+<div class="row g-3">
+  {% for department in departments %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h3 class="h6 mb-2"><span aria-hidden="true">{{ department.icon }}</span> {{ department.name }}</h3>
+    <form method="post" action="{{ url_for('member2_auth.update_department', department_id=department.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="row g-2">
+        <div class="col-sm-3">
+          <label class="form-label small" for="icon-{{ department.id }}">Icon</label>
+          <select class="form-select form-select-sm" id="icon-{{ department.id }}" name="icon">
+            {% for icon in icons %}<option value="{{ icon }}" {% if icon == department.icon %}selected{% endif %}>{{ icon }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-9">
+          <label class="form-label small" for="description-{{ department.id }}">Description</label>
+          <textarea class="form-control form-control-sm" id="description-{{ department.id }}" name="description"
+                    rows="2" maxlength="{{ description_max }}">{{ department.description }}</textarea>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-primary mt-2">Save</button>
+    </form>
+  </div></div></div>
+  {% endfor %}
+</div>
 {% else %}
 <div class="alert alert-info">No departments yet.</div>
 {% endif %}

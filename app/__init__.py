@@ -38,6 +38,8 @@ def create_app(test_config=None):
 
     @app.before_request
     def protect_forms():
+        if request.endpoint in app.config.get("CSRF_EXEMPT_ENDPOINTS", ()):
+            return  # machine-to-machine endpoints with their own signature check (Member 5's deploy hook)
         if app.config["CSRF_ENABLED"] and request.method == "POST":
             expected = session.get("csrf_token", "")
             supplied = request.form.get("csrf_token", "")

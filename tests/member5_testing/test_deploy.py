@@ -58,12 +58,15 @@ def test_signed_request_deploys(deploy_app):
     {"signature": "sha256=" + "0" * 64},
     {"signature": ""},
     {"signature": "sha256=é"},
-    {"timestamp": str(int(time.time()) - 600)},          # too old: a replayed request
-    {"timestamp": str(int(time.time()) + 600)},
+    {"age": 600},                                       # too old: a replayed request
+    {"age": -600},                                      # from the future
     {"timestamp": "abc"},
     {"timestamp": "١٢٣"},
 ])
 def test_bad_signatures_are_refused(deploy_app, kwargs):
+    kwargs = dict(kwargs)
+    if "age" in kwargs:                                 # work out the time when the test runs, not when it is collected
+        kwargs["timestamp"] = str(int(time.time()) - kwargs.pop("age"))
     assert post(deploy_app.test_client(), **kwargs).status_code == 403
     assert deploy_app.deploy_calls == []
 

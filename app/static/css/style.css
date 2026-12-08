@@ -31,9 +31,15 @@ main h1 { font-weight: 600; }
 .service-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, .1); }
 .service-icon { font-size: 2rem; line-height: 1; }
 
-/* Room booking status badges */
+/* Room booking status badges and calendar */
 .booking-confirmed { background: #198754; }
-.booking-cancelled { background: #6c757d; }
+.booking-pending { background: #f2a900; color: #212529; }
+.booking-rejected, .booking-cancelled { background: #6c757d; }
+.calendar-day { min-height: 8rem; }
+.calendar-today { outline: 2px solid var(--campus-accent); }
+.calendar-item { border-left: 4px solid #198754; background: #f1f8f4; padding: .25rem .5rem; margin-bottom: .4rem;
+                 border-radius: .25rem; font-size: .875rem; }
+.calendar-item.pending { border-left-color: #f2a900; background: #fff8e6; }
 
 /* Phones and small tablets */
 @media (max-width: 575.98px) {

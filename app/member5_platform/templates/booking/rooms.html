@@ -19,6 +19,10 @@
         </select>
         <label class="form-label" for="capacity">Seats</label>
         <input class="form-control mb-3" id="capacity" name="capacity" type="number" min="1" max="500" value="20" required>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="needs_approval" name="needs_approval">
+          <label class="form-check-label" for="needs_approval">Bookings need staff approval (usual for labs)</label>
+        </div>
         <button class="btn btn-primary">Add room</button>
       </form>
     </div></div>
@@ -26,7 +30,7 @@
   <div class="col-lg-8">
     {% if rooms %}
     <div class="table-responsive"><table class="table table-striped align-middle">
-      <thead><tr><th scope="col">Name</th><th scope="col">Building</th><th scope="col">Type</th><th scope="col">Seats</th><th scope="col">Bookable</th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Building</th><th scope="col">Type</th><th scope="col">Seats</th><th scope="col">Bookable</th><th scope="col">Approval</th></tr></thead>
       <tbody>
       {% for room in rooms %}
       <tr>
@@ -36,6 +40,13 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <span class="badge {{ 'bg-success' if room.active else 'bg-secondary' }}">{{ 'yes' if room.active else 'no' }}</span>
             <button class="btn btn-sm btn-outline-secondary">{{ 'Switch off' if room.active else 'Switch on' }}</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('member5_platform.toggle_approval', room_id=room.id) }}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <span class="badge {{ 'bg-warning text-dark' if room.needs_approval else 'bg-light text-dark' }}">{{ 'needed' if room.needs_approval else 'not needed' }}</span>
+            <button class="btn btn-sm btn-outline-secondary">Change</button>
           </form>
         </td>
       </tr>

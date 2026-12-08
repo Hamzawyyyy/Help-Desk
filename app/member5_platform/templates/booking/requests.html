@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Booking requests · CampusHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+  <h1 class="mb-0">Booking requests</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('member5_platform.bookings') }}">Back to bookings</a>
+</div>
+<p class="text-muted">Bookings of rooms that need approval. The time slot is held until you decide.</p>
+{% if items %}
+<div class="row g-3">
+  {% for item in items %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5 mb-1">{{ item.room.name }}</h2>
+    <p class="mb-1"><strong>{{ item.start_at.strftime('%a %Y-%m-%d %H:%M') }}–{{ item.end_at.strftime('%H:%M') }}</strong></p>
+    <p class="mb-1">Requested by <strong>{{ item.user.username }}</strong></p>
+    <p class="text-break">{{ item.purpose }}</p>
+    {% if item.user_id == current_user.id %}
+    <p class="text-muted small mb-0">This is your own booking — another staff member has to decide.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('member5_platform.decide_booking', booking_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="form-label small" for="note-{{ item.id }}">Note to the requester (needed when rejecting)</label>
+      <input class="form-control form-control-sm mb-2" id="note-{{ item.id }}" name="note" maxlength="200">
+      <div class="d-flex gap-2">
+        <button class="btn btn-success btn-sm" name="decision" value="approve">Approve</button>
+        <button class="btn btn-outline-danger btn-sm" name="decision" value="reject">Reject</button>
+      </div>
+    </form>
+    {% endif %}
+  </div></div></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-success">No booking requests are waiting. 🎉</div>
+{% endif %}
+{% endblock %}

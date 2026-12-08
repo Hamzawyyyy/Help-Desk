@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Room calendar · CampusHub{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="mb-0">Room calendar</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('member5_platform.bookings') }}">Book a room</a>
+</div>
+{% if room %}
+<form method="get" action="{{ url_for('member5_platform.calendar') }}" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+  <div>
+    <label class="form-label small mb-0" for="room">Room</label>
+    <select class="form-select form-select-sm" id="room" name="room">
+      {% for option in rooms %}<option value="{{ option.id }}" {% if option.id == room.id %}selected{% endif %}>{{ option.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <input type="hidden" name="week" value="{{ days[0].isoformat() }}">
+  <button class="btn btn-sm btn-primary">Show</button>
+  <div class="ms-auto btn-group">
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('member5_platform.calendar', room=room.id, week=previous_week) }}">← Previous week</a>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('member5_platform.calendar', room=room.id) }}">This week</a>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('member5_platform.calendar', room=room.id, week=next_week) }}">Next week →</a>
+  </div>
+</form>
+<h2 class="h5">{{ room.name }}{% if room.building %} · {{ room.building }}{% endif %} — week of {{ days[0].strftime('%Y-%m-%d') }}</h2>
+<div class="row row-cols-1 row-cols-md-4 row-cols-xl-7 g-2">
+  {% for day in days %}
+  <div class="col"><div class="card calendar-day h-100 {{ 'calendar-today' if day == today }}"><div class="card-body p-2">
+    <div class="fw-semibold small mb-2">{{ day.strftime('%a %d %b') }}</div>
+    {% for item in by_day[day] %}
+    <div class="calendar-item {{ item.status }}">
+      <div class="fw-semibold">{{ item.start_at.strftime('%H:%M') }}–{{ item.end_at.strftime('%H:%M') }}</div>
+      {% if can_see_details or item.user_id == current_user.id %}
+      <div class="text-break">{{ item.purpose }}</div><div class="text-muted">{{ item.user.username }}</div>
+      {% else %}
+      <div>{{ 'Requested' if item.status == 'pending' else 'Booked' }}</div>
+      {% endif %}
+      {% if item.status == 'pending' %}<span class="badge booking-pending">pending</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="text-muted small">Free all day</div>
+    {% endfor %}
+  </div></div></div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No rooms can be booked yet.</div>
+{% endif %}
+{% endblock %}

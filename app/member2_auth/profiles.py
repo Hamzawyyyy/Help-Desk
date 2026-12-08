@@ -1,12 +1,13 @@
 """Member 2 — campus profiles: the profile page, change password, departments admin."""
 import re
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash, abort
 from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models import Ticket
 from . import bp
-from .models import USER_TYPES, Department, profile_for, all_departments, record_audit
+from .models import (USER_TYPES, DEPARTMENT_ICONS, DEFAULT_ICON, DESCRIPTION_MAX, Department, profile_for,
+                     all_departments, record_audit)
 from .permissions import admin_required, STAFF_ROLES
 
 UNIVERSITY_ID_PATTERN = r"[A-Za-z0-9-]{0,20}"
@@ -100,17 +101,32 @@ def change_password():
 @bp.get("/admin/departments")
 @admin_required
 def list_departments():
-    return render_template("profile/departments.html", departments=all_departments())
+    return render_template("profile/departments.html", departments=all_departments(),
+                           icons=DEPARTMENT_ICONS, default_icon=DEFAULT_ICON, description_max=DESCRIPTION_MAX)
+
+
+def department_details(form):
+    """Read and check the description and icon fields. Returns (description, icon, error)."""
+    description = " ".join(form.get("description", "").split())
+    icon = form.get("icon", DEFAULT_ICON)
+    if len(description) > DESCRIPTION_MAX:
+        return None, None, f"The description can be at most {DESCRIPTION_MAX} characters."
+    if icon not in DEPARTMENT_ICONS:
+        return None, None, "Choose one of the icons in the list."
+    return description, icon, None
 
 
 @bp.post("/admin/departments")
 @admin_required
 def add_department():
     name = " ".join(request.form.get("name", "").split())
+    description, icon, error = department_details(request.form)
     if not 2 <= len(name) <= 80:
         flash("A department name needs 2-80 characters.", "danger")
+    elif error:
+        flash(error, "danger")
     else:
-        db.session.add(Department(name=name))
+        db.session.add(Department(name=name, description=description, icon=icon))
         try:
             db.session.commit()
         except IntegrityError:
@@ -118,4 +134,22 @@ def add_department():
             flash(f"{name} already exists.", "warning")
         else:
             flash(f"Department {name} added.", "success")
+    return redirect(url_for("member2_auth.list_departments"))
+
+
+@bp.post("/admin/departments/<int:department_id>")
+@admin_required
+def update_department(department_id):
+    if department_id > 9223372036854775807:
+        abort(404)
+    department = db.get_or_404(Department, department_id)
+    description, icon, error = department_details(request.form)
+    if error:
+        flash(error, "danger")
+    else:
+        department.description = description
+        department.icon = icon
+        record_audit("department_updated", actor=current_user, details=department.name)
+        db.session.commit()
+        flash(f"{department.name} updated.", "success")
     return redirect(url_for("member2_auth.list_departments"))

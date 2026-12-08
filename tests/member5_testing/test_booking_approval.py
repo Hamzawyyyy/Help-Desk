@@ -225,7 +225,7 @@ def test_migration_adds_approval_columns_to_an_old_database(app):
                               "description VARCHAR(200) NOT NULL, applied_at DATETIME NOT NULL)"))
             conn.execute(text("INSERT INTO schema_migration VALUES ('0001_baseline', '', '2026-12-01'), "
                               "('0002_ticket_indexes', '', '2026-12-01')"))
-        assert upgrade() == ["0003_booking_approval"]
+        assert upgrade()[0] == "0003_booking_approval"          # later migrations may follow it
         columns = {c["name"] for c in inspect(db.engine).get_columns("booking")}
         assert {"decided_by_id", "decided_at", "decision_note"} <= columns
         db.session.remove()

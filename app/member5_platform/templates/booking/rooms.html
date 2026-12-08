@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Rooms · CampusHub{% endblock %}
+{% block content %}
+<h1>Rooms and labs</h1>
+<p class="text-muted">The spaces people can book. Switch a room off while it is closed for repairs.</p>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Add a room</h2>
+      <form method="post" action="{{ url_for('member5_platform.add_room') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="form-label" for="name">Name</label>
+        <input class="form-control mb-3" id="name" name="name" minlength="2" maxlength="80" required>
+        <label class="form-label" for="building">Building</label>
+        <input class="form-control mb-3" id="building" name="building" maxlength="80">
+        <label class="form-label" for="kind">Type</label>
+        <select class="form-select mb-3" id="kind" name="kind">
+          {% for kind in kinds %}<option value="{{ kind }}">{{ kind }}</option>{% endfor %}
+        </select>
+        <label class="form-label" for="capacity">Seats</label>
+        <input class="form-control mb-3" id="capacity" name="capacity" type="number" min="1" max="500" value="20" required>
+        <button class="btn btn-primary">Add room</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    {% if rooms %}
+    <div class="table-responsive"><table class="table table-striped align-middle">
+      <thead><tr><th scope="col">Name</th><th scope="col">Building</th><th scope="col">Type</th><th scope="col">Seats</th><th scope="col">Bookable</th></tr></thead>
+      <tbody>
+      {% for room in rooms %}
+      <tr>
+        <td>{{ room.name }}</td><td>{{ room.building or '—' }}</td><td>{{ room.kind }}</td><td>{{ room.capacity }}</td>
+        <td>
+          <form method="post" action="{{ url_for('member5_platform.toggle_room', room_id=room.id) }}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <span class="badge {{ 'bg-success' if room.active else 'bg-secondary' }}">{{ 'yes' if room.active else 'no' }}</span>
+            <button class="btn btn-sm btn-outline-secondary">{{ 'Switch off' if room.active else 'Switch on' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="alert alert-info">No rooms yet. Add the first one, or run <code>flask --app run seed-rooms</code>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

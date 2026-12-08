@@ -17,18 +17,31 @@ GENERAL = ("🏫", "Questions and requests for this campus service.")
 
 
 def campus_services():
-    """The departments from the database (Member 2), or the default list if there are none."""
-    names = []
+    """The departments from the database (Member 2), or the default list if there are none.
+
+    The icon and description an admin wrote on the Departments page win; if a
+    department has none yet, the built-in text for well-known names is used.
+    """
+    departments = []
     try:
         from app.member2_auth.models import all_departments
-        names = [department.name for department in all_departments()]
+        departments = all_departments()
     except ImportError:          # Member 2's folder not installed — use the default list
         pass
-    except SQLAlchemyError:      # tables not created yet (before `flask init-db`)
+    except SQLAlchemyError:      # tables not created yet (before `flask db-upgrade`)
         db.session.rollback()
-    names = names or list(SERVICES)
-    return [{"name": name, "icon": SERVICES.get(name, GENERAL)[0],
-             "description": SERVICES.get(name, GENERAL)[1]} for name in names]
+    if not departments:
+        return [{"name": name, "icon": icon, "description": text} for name, (icon, text) in SERVICES.items()]
+    services = []
+    for department in departments:
+        known_icon, known_text = SERVICES.get(department.name, GENERAL)
+        own_icon = getattr(department, "icon", "") or GENERAL[0]
+        services.append({
+            "name": department.name,
+            "icon": own_icon if own_icon != GENERAL[0] else known_icon,
+            "description": getattr(department, "description", "") or known_text,
+        })
+    return services
 
 
 def open_request_count():

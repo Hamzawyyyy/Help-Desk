@@ -9,6 +9,11 @@ Anyone logged in can book a lecture room, meeting room or lab for a time slot:
 
 Admins add rooms and switch them on/off. People can cancel their own future
 bookings; admins can cancel any.
+
+Rooms marked "needs approval" (labs by default) are not booked straight away:
+the booking waits as "pending" (the slot is already held) until a support
+agent or admin approves or rejects it on the Booking requests page. Nobody can
+decide on their own booking. The calendar shows each room's week.
 """
 import re
 from datetime import datetime, timedelta
@@ -22,7 +27,9 @@ from app.models import User, utc_now
 from . import bp
 
 ROOM_KINDS = ("room", "lab")
-ACTIVE_STATUSES = ("confirmed",)
+ACTIVE_STATUSES = ("confirmed", "pending")      # these hold the time slot
+STAFF_ROLES = ("support", "admin")
+NOTE_MAX = 200
 OPEN_HOUR, CLOSE_HOUR = 8, 20
 MAX_HOURS = 4
 MAX_DAYS_AHEAD = 60
@@ -36,6 +43,7 @@ class Room(db.Model):
     kind = db.Column(db.String(10), nullable=False, default="room")
     capacity = db.Column(db.Integer, nullable=False, default=1)
     active = db.Column(db.Boolean, nullable=False, default=True)
+    needs_approval = db.Column(db.Boolean, nullable=False, default=False, server_default="0")
     __table_args__ = (
         db.CheckConstraint("kind IN ('room', 'lab')", name="room_kind"),
         db.CheckConstraint("capacity BETWEEN 1 AND 500", name="room_capacity"),
@@ -51,8 +59,12 @@ class Booking(db.Model):
     purpose = db.Column(db.String(PURPOSE_MAX), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="confirmed")
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    decided_by_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    decided_at = db.Column(db.DateTime, nullable=True)
+    decision_note = db.Column(db.String(NOTE_MAX), nullable=False, default="", server_default="")
     room = db.relationship(Room, backref=db.backref("bookings", cascade="all, delete-orphan"))
-    user = db.relationship(User)
+    user = db.relationship(User, foreign_keys=[user_id])
+    decided_by = db.relationship(User, foreign_keys=[decided_by_id])
     __table_args__ = (db.CheckConstraint("end_at > start_at", name="booking_times"),)
 
 
@@ -119,7 +131,7 @@ def book_room(user, room_id, day, start, end, purpose, now=None):
     if clashes(room.id, start_at, end_at):
         raise BookingError(f"{room.name} is already booked at that time. Choose another time or room.")
     booking = Booking(room=room, user_id=user.id, start_at=start_at, end_at=end_at,
-                      purpose=purpose, status="confirmed")
+                      purpose=purpose, status="pending" if room.needs_approval else "confirmed")
     db.session.add(booking)
     db.session.flush()            # our row is written (and the database is locked for other writers)
     if clashes(room.id, start_at, end_at, ignore_id=booking.id):
@@ -140,6 +152,39 @@ def cancel_booking(booking, user, now=None):
     db.session.commit()
 
 
+def decide(booking, staff, approve, note="", now=None):
+    """Approve or reject a pending booking."""
+    if staff.role not in STAFF_ROLES:
+        raise PermissionError("Only support agents and admins can approve bookings.")
+    if booking.user_id == staff.id:
+        raise BookingError("You cannot approve or reject your own booking.")
+    if booking.status != "pending":
+        raise BookingError("This booking is not waiting for a decision.")
+    if booking.start_at <= (now or campus_now()):
+        raise BookingError("This booking has already started.")
+    note = (note or "").strip()
+    if len(note) > NOTE_MAX:
+        raise BookingError(f"The note can be at most {NOTE_MAX} characters.")
+    if not approve and len(note) < 3:
+        raise BookingError("Tell the person why you reject the booking (at least 3 characters).")
+    booking.status = "confirmed" if approve else "rejected"
+    booking.decided_by_id = staff.id
+    booking.decided_at = utc_now()
+    booking.decision_note = note
+    db.session.commit()
+
+
+def week_start(raw, today):
+    """The Monday of the week in ?week=YYYY-MM-DD (this week if missing or invalid)."""
+    day = today
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw or ""):
+        try:
+            day = datetime.strptime(raw, "%Y-%m-%d").date()
+        except ValueError:
+            pass
+    return day - timedelta(days=day.weekday())
+
+
 # ---- pages -----------------------------------------------------------------
 
 @bp.get("/bookings")
@@ -148,7 +193,11 @@ def bookings():
     now = campus_now()
     mine = db.session.scalars(db.select(Booking).where(Booking.user_id == current_user.id)
                               .order_by(Booking.start_at.desc()).limit(30)).all()
-    return render_template("booking/index.html", rooms=active_rooms(), mine=mine, now=now,
+    waiting = 0
+    if current_user.role in STAFF_ROLES:
+        waiting = db.session.scalar(db.select(db.func.count()).select_from(Booking).where(
+            Booking.status == "pending", Booking.start_at > now))
+    return render_template("booking/index.html", rooms=active_rooms(), mine=mine, now=now, waiting=waiting,
                            today=now.date().isoformat(), open_hour=OPEN_HOUR, close_hour=CLOSE_HOUR,
                            max_hours=MAX_HOURS, max_days=MAX_DAYS_AHEAD)
 
@@ -163,8 +212,10 @@ def create_booking():
     except BookingError as error:
         flash(str(error), "danger")
     else:
-        flash(f"{booking.room.name} booked for {booking.start_at:%Y-%m-%d %H:%M}–{booking.end_at:%H:%M}.",
-              "success")
+        flash(f"{booking.room.name} booked for {booking.start_at:%Y-%m-%d %H:%M}–{booking.end_at:%H:%M}."
+              if booking.status == "confirmed" else
+              f"Request sent: {booking.room.name} on {booking.start_at:%Y-%m-%d %H:%M}–{booking.end_at:%H:%M}. "
+              "Staff will approve or reject it.", "success")
     return redirect(url_for("member5_platform.bookings"))
 
 
@@ -183,6 +234,66 @@ def cancel(booking_id):
     else:
         flash("Booking cancelled.", "success")
     return redirect(url_for("member5_platform.bookings"))
+
+
+@bp.get("/bookings/requests")
+@login_required
+def booking_requests():
+    if current_user.role not in STAFF_ROLES:
+        abort(403)
+    now = campus_now()
+    items = db.session.scalars(db.select(Booking).where(Booking.status == "pending", Booking.start_at > now)
+                               .order_by(Booking.start_at)).all()
+    return render_template("booking/requests.html", items=items)
+
+
+@bp.post("/bookings/<int:booking_id>/decision")
+@login_required
+def decide_booking(booking_id):
+    if current_user.role not in STAFF_ROLES:
+        abort(403)
+    if booking_id > 9223372036854775807:
+        abort(404)
+    booking = db.get_or_404(Booking, booking_id)
+    choice = request.form.get("decision", "")
+    if choice not in ("approve", "reject"):
+        flash("Choose approve or reject.", "danger")
+        return redirect(url_for("member5_platform.booking_requests"))
+    try:
+        decide(booking, current_user, choice == "approve", request.form.get("note"))
+    except BookingError as error:
+        flash(str(error), "danger")
+    else:
+        flash(f"Booking {'approved' if choice == 'approve' else 'rejected'}: {booking.room.name}, "
+              f"{booking.start_at:%Y-%m-%d %H:%M}.", "success")
+    return redirect(url_for("member5_platform.booking_requests"))
+
+
+@bp.get("/bookings/calendar")
+@login_required
+def calendar():
+    rooms = active_rooms()
+    raw_room = request.args.get("room", "")
+    room = None
+    if re.fullmatch(r"[0-9]{1,9}", raw_room):
+        room = next((r for r in rooms if r.id == int(raw_room)), None)
+    room = room or (rooms[0] if rooms else None)
+    now = campus_now()
+    monday = week_start(request.args.get("week"), now.date())
+    days = [monday + timedelta(days=offset) for offset in range(7)]
+    by_day = {day: [] for day in days}
+    if room is not None:
+        start = datetime.combine(monday, datetime.min.time())
+        for item in db.session.scalars(db.select(Booking).where(
+                Booking.room_id == room.id, Booking.status.in_(ACTIVE_STATUSES),
+                Booking.start_at >= start, Booking.start_at < start + timedelta(days=7))
+                .order_by(Booking.start_at)):
+            by_day[item.start_at.date()].append(item)
+    can_see_details = current_user.role in STAFF_ROLES
+    return render_template("booking/calendar.html", rooms=rooms, room=room, days=days, by_day=by_day,
+                           today=now.date(), can_see_details=can_see_details,
+                           previous_week=(monday - timedelta(days=7)).isoformat(),
+                           next_week=(monday + timedelta(days=7)).isoformat())
 
 
 def require_admin():
@@ -206,6 +317,7 @@ def add_room():
     building = " ".join(request.form.get("building", "").split())
     kind = request.form.get("kind", "")
     capacity = request.form.get("capacity", "")
+    needs_approval = request.form.get("needs_approval") == "on"
     if not 2 <= len(name) <= 80:
         flash("A room name needs 2-80 characters.", "danger")
     elif len(building) > 80:
@@ -215,7 +327,8 @@ def add_room():
     elif not re.fullmatch(r"[0-9]{1,3}", capacity) or not 1 <= int(capacity) <= 500:
         flash("Capacity must be a number from 1 to 500.", "danger")
     else:
-        db.session.add(Room(name=name, building=building, kind=kind, capacity=int(capacity)))
+        db.session.add(Room(name=name, building=building, kind=kind, capacity=int(capacity),
+                            needs_approval=needs_approval))
         try:
             db.session.commit()
         except IntegrityError:
@@ -239,6 +352,19 @@ def toggle_room(room_id):
     return redirect(url_for("member5_platform.list_rooms"))
 
 
+@bp.post("/admin/rooms/<int:room_id>/approval")
+@login_required
+def toggle_approval(room_id):
+    require_admin()
+    if room_id > 9223372036854775807:
+        abort(404)
+    room = db.get_or_404(Room, room_id)
+    room.needs_approval = not room.needs_approval
+    db.session.commit()
+    flash(f"Bookings of {room.name} {'now need' if room.needs_approval else 'no longer need'} approval.", "success")
+    return redirect(url_for("member5_platform.list_rooms"))
+
+
 @click.command("seed-rooms")
 @with_appcontext
 def seed_rooms_command():
@@ -248,7 +374,8 @@ def seed_rooms_command():
     added = 0
     for name, building, kind, capacity in demo:
         if db.session.scalar(db.select(Room).where(Room.name == name)) is None:
-            db.session.add(Room(name=name, building=building, kind=kind, capacity=capacity))
+            db.session.add(Room(name=name, building=building, kind=kind, capacity=capacity,
+                                needs_approval=kind == "lab"))
             added += 1
     db.session.commit()
     click.echo(f"{added} room(s) added.")

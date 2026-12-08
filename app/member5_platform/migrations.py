@@ -96,6 +96,16 @@ def ticket_indexes(conn):
     create_index(conn, "ix_ticket_assigned_to_id", "ticket", "assigned_to_id")
 
 
+@migration("0003_booking_approval", "Rooms that need approval, and who decided on each booking")
+def booking_approval(conn):
+    add_column(conn, "room", "needs_approval", "BOOLEAN NOT NULL DEFAULT 0")
+    add_column(conn, "booking", "decided_by_id", "INTEGER REFERENCES user (id)")
+    add_column(conn, "booking", "decided_at", "DATETIME")
+    add_column(conn, "booking", "decision_note", "VARCHAR(200) NOT NULL DEFAULT ''")
+    if table_exists(conn, "room"):
+        conn.execute(text("UPDATE room SET needs_approval = 1 WHERE kind = 'lab'"))   # labs need approval    
+
+
 # ---- running them -------------------------------------------------------------------
 
 def applied_ids():

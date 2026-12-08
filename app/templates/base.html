@@ -27,6 +27,9 @@
         {% endif %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'tickets.list_tickets' }}" href="{{ url_for('tickets.list_tickets') }}">Tickets</a></li>
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'tickets.create_ticket' }}" href="{{ url_for('tickets.create_ticket') }}">Create ticket</a></li>
+        {% if has_endpoint('member5_platform.bookings') %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('member5_platform.') and request.endpoint != 'member5_platform.list_rooms' }}" href="{{ url_for('member5_platform.bookings') }}">Book a room</a></li>
+        {% endif %}
         {% if current_user.role in ('support', 'admin') and has_endpoint('member2_auth.my_tickets') %}
         <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'member2_auth.my_tickets' }}" href="{{ url_for('member2_auth.my_tickets') }}">My tickets</a></li>
         {% endif %}
@@ -45,6 +48,7 @@
             {% if has_endpoint('member2_auth.list_departments') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.list_departments') }}">Departments</a></li>{% endif %}
             {% if has_endpoint('member2_auth.workload') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.workload') }}">Workload</a></li>{% endif %}
             {% if has_endpoint('member2_auth.audit_log') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.audit_log') }}">Audit log</a></li>{% endif %}
+            {% if has_endpoint('member5_platform.list_rooms') %}<li><a class="dropdown-item" href="{{ url_for('member5_platform.list_rooms') }}">Rooms</a></li>{% endif %}
           </ul>
         </li>
         {% endif %}

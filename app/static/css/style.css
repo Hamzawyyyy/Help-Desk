@@ -31,6 +31,10 @@ main h1 { font-weight: 600; }
 .service-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, .1); }
 .service-icon { font-size: 2rem; line-height: 1; }
 
+/* Room booking status badges */
+.booking-confirmed { background: #198754; }
+.booking-cancelled { background: #6c757d; }
+
 /* Phones and small tablets */
 @media (max-width: 575.98px) {
   main h1 { font-size: 1.6rem; }

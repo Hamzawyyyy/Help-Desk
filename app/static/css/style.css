@@ -41,6 +41,9 @@ main h1 { font-weight: 600; }
                  border-radius: .25rem; font-size: .875rem; }
 .calendar-item.pending { border-left-color: #f2a900; background: #fff8e6; }
 
+/* Show / hide password button (added by main.js) */
+.password-toggle .btn { min-width: 4.5rem; }
+
 /* Phones and small tablets */
 @media (max-width: 575.98px) {
   main h1 { font-size: 1.6rem; }

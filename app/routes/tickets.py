@@ -3,6 +3,8 @@ from flask_login import current_user, login_required
 from app import db
 from app.models import Ticket, User, CATEGORIES, PRIORITIES
 
+from .ticket_options import location_values, location_context
+
 tickets = Blueprint("tickets", __name__, url_prefix="/tickets")
 
 
@@ -29,14 +31,21 @@ def create_ticket():
     errors = []
     if request.method == "POST":
         values, errors = validate_ticket_form()
+        campus, campus_errors = location_values(request.form)
+        values.update(campus)
+        errors.extend(campus_errors)
         if not errors:
             ticket = Ticket(**values, creator_id=current_user.id, status="Open")
             db.session.add(ticket)
             db.session.commit()
             flash("Ticket created successfully.", "success")
             return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
+    data = request.form if request.method == "POST" else request.args
+    if request.method == "GET":
+        _, errors = location_values(data)
     return render_template("tickets/create.html", categories=CATEGORIES,
-                           priorities=PRIORITIES, errors=errors), 400 if errors else 200
+                           priorities=PRIORITIES, errors=errors,
+                           **location_context(data)), 400 if errors else 200
 
 
 @tickets.get("/<int:ticket_id>")
@@ -92,6 +101,9 @@ def edit_ticket(ticket_id):
               for name in ("title", "description", "category", "priority")}
     if request.method == "POST":
         values, errors = validate_ticket_form()
+        campus, campus_errors = location_values(request.form, ticket)
+        values.update(campus)
+        errors.extend(campus_errors)
         if not errors:
             # Explicit allowlist: creator, status and assignment are not editable here.
             for name, value in values.items():
@@ -101,7 +113,9 @@ def edit_ticket(ticket_id):
             return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
     return render_template("tickets/edit.html", ticket=ticket, values=values,
                            categories=CATEGORIES, priorities=PRIORITIES,
-                           errors=errors), 400 if errors else 200
+                           errors=errors, **location_context(
+                               request.form if request.method == "POST" else None, ticket)
+                           ), 400 if errors else 200
 
 
 @tickets.post("/<int:ticket_id>/assign")

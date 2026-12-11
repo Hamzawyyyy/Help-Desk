@@ -8,7 +8,7 @@ Support Ticket Management System for a five-member Software Engineering project.
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 $env:SECRET_KEY = .\.venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
-.\.venv\Scripts\python -m flask --app run init-db
+.\.venv\Scripts\python -m flask --app run db-upgrade
 .\.venv\Scripts\python run.py
 ```
 
@@ -130,3 +130,5 @@ See [Testing, CI and local setup](docs/testing.md) for the setup commands, the
 demo accounts (`flask --app run seed-demo`), how to run the tests with a coverage
 report, which test file covers which feature, and what GitHub Actions checks on
 every push and pull request (Python 3.12 and 3.13).
+
+Ticket department and location setup: [Campus fields](docs/ticket-campus-fields.md).

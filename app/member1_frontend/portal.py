@@ -37,6 +37,7 @@ def campus_services():
         known_icon, known_text = SERVICES.get(department.name, GENERAL)
         own_icon = getattr(department, "icon", "") or GENERAL[0]
         services.append({
+            "id": department.id,
             "name": department.name,
             "icon": own_icon if own_icon != GENERAL[0] else known_icon,
             "description": getattr(department, "description", "") or known_text,

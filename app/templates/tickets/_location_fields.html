@@ -1,0 +1,18 @@
+<fieldset class="mb-3">
+<legend class="h5">Department and location</legend>
+<p class="small text-muted">Choose the service and where the issue occurred, if applicable. This does not book a room.</p>
+<label class="form-label" for="department_id">Department</label>
+<select class="form-select mb-3" id="department_id" name="department_id">
+<option value="">General / no department</option>
+{% for department in departments %}<option value="{{ department.id }}" {% if location.department_id == department.id|string %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
+</select>
+<label class="form-label" for="building">Building</label>
+<select class="form-select mb-3" id="building" name="building">
+<option value="">No building / use the selected room's building</option>
+{% for building in buildings %}<option value="{{ building }}" {% if location.building == building %}selected{% endif %}>{{ building }}</option>{% endfor %}
+</select>
+<label class="form-label" for="room_id">Room or lab</label>
+<select class="form-select" id="room_id" name="room_id">
+<option value="">No room</option>
+{% for room in rooms %}<option value="{{ room.id }}" {% if location.room_id == room.id|string %}selected{% endif %}>{{ room.building }} — {{ room.name }}{% if not room.active %} (inactive, current location){% endif %}</option>{% endfor %}
+</select></fieldset>

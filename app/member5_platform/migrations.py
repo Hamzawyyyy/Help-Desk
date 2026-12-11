@@ -131,6 +131,12 @@ def ticket_department(conn):
     create_index(conn, "ix_ticket_department_id", "ticket", "department_id")
 
 
+@migration("0006_ticket_request_type", "Add optional department-specific ticket request type")
+def ticket_request_type(conn):
+    add_column(conn, "ticket", "request_type_id", "INTEGER REFERENCES request_type (id)")
+    create_index(conn, "ix_ticket_request_type_id", "ticket", "request_type_id")
+
+
 # ---- running them -------------------------------------------------------------------
 
 def applied_ids():

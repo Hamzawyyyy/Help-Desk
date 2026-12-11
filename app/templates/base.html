@@ -46,6 +46,7 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="{{ url_for('member2_auth.list_users') }}">Users</a></li>
             {% if has_endpoint('member2_auth.list_departments') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.list_departments') }}">Departments</a></li>{% endif %}
+            {% if has_endpoint('request_types.manage') %}<li><a class="dropdown-item" href="{{ url_for('request_types.manage') }}">Request types</a></li>{% endif %}
             {% if has_endpoint('member2_auth.workload') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.workload') }}">Workload</a></li>{% endif %}
             {% if has_endpoint('member2_auth.audit_log') %}<li><a class="dropdown-item" href="{{ url_for('member2_auth.audit_log') }}">Audit log</a></li>{% endif %}
             {% if has_endpoint('member5_platform.list_rooms') %}<li><a class="dropdown-item" href="{{ url_for('member5_platform.list_rooms') }}">Rooms</a></li>{% endif %}

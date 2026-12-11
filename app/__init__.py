@@ -50,6 +50,9 @@ def create_app(test_config=None):
     app.register_blueprint(auth)
     from app.routes.tickets import tickets
     app.register_blueprint(tickets)
+    from app.routes.request_types import request_types, seed_request_types
+    app.register_blueprint(request_types)
+    app.cli.add_command(seed_request_types)
     from app import member2_auth
     member2_auth.init_app(app)
     from app import member4_workflow

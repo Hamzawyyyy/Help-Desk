@@ -5,6 +5,9 @@
 <h1 class="mt-3 text-break">#{{ ticket.id }} {{ ticket.title }}</h1>
 <a class="btn btn-outline-primary" href="{{ url_for('tickets.edit_ticket', ticket_id=ticket.id) }}">Edit ticket</a>
 <dl class="row mt-4">
+<dt class="col-sm-3">Department</dt><dd class="col-sm-9">{{ ticket.department.name if ticket.department else 'General / no department' }}</dd>
+<dt class="col-sm-3">Building</dt><dd class="col-sm-9">{{ ticket.building or 'Not specified' }}</dd>
+<dt class="col-sm-3">Room or lab</dt><dd class="col-sm-9">{{ ticket.room.name if ticket.room else 'Not specified' }}</dd>
 <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ ticket.category }}</dd>
 <dt class="col-sm-3">Priority</dt><dd class="col-sm-9">{{ ticket.priority }}</dd>
 <dt class="col-sm-3">Status</dt><dd class="col-sm-9">{{ ticket.status }}</dd>

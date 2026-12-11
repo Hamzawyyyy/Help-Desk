@@ -123,6 +123,14 @@ def department_details(conn):
                          {"icon": icon, "description": description, "name": name})
 
 
+@migration("0005_ticket_department", "Connect tickets to departments and campus locations")
+def ticket_department(conn):
+    add_column(conn, "ticket", "department_id", "INTEGER REFERENCES department (id)")
+    add_column(conn, "ticket", "building", "VARCHAR(80) NOT NULL DEFAULT ''")
+    add_column(conn, "ticket", "room_id", "INTEGER REFERENCES room (id)")
+    create_index(conn, "ix_ticket_department_id", "ticket", "department_id")
+
+
 # ---- running them -------------------------------------------------------------------
 
 def applied_ids():

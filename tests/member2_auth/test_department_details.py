@@ -100,6 +100,6 @@ def test_migration_adds_details_to_an_old_department_table(app):
                               "description VARCHAR(200) NOT NULL, applied_at DATETIME NOT NULL)"))
             conn.execute(text("INSERT INTO schema_migration VALUES ('0001_baseline', '', '2026-12-01'), "
                               "('0002_ticket_indexes', '', '2026-12-01'), ('0003_booking_approval', '', '2026-12-01')"))
-        assert upgrade() == ["0004_department_details"]
+        assert upgrade()[0] == "0004_department_details"  # later migrations may follow
     assert departments(app) == [("IT Services", "💻", "Wi-Fi, university accounts, lab computers, printers and software."),
                                 ("Sports Center", DEFAULT_ICON, "")]

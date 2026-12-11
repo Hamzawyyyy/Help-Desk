@@ -11,6 +11,7 @@
 <label class="form-label" for="description">Description</label>
 <textarea class="form-control mb-3" id="description" name="description" required maxlength="10000" rows="6">{{ request.form.get('description', '') }}</textarea>
 {% include 'tickets/_location_fields.html' %}
+{% include 'tickets/_request_type_field.html' %}
 <label class="form-label" for="category">Category</label>
 <select class="form-select mb-3" id="category" name="category" required><option value="">Choose a category</option>{% for category in categories %}<option value="{{ category }}" {% if request.form.get('category') == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
 <label class="form-label" for="priority">Priority</label>

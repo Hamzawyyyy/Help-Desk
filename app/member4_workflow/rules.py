@@ -35,7 +35,7 @@ REOPEN_DAYS = 7
 REASON_MIN, REASON_MAX = 5, 500
 FEEDBACK_MAX = 500
 TRACKED_FIELDS = ("title", "description", "category", "priority", "status", "assigned_to_id",
-                  "department_id", "building", "room_id")
+                  "department_id", "building", "room_id", "request_type_id")
 
 
 class WorkflowError(ValueError):
@@ -150,6 +150,10 @@ def _actor_id():
 def _display(session, field, value):
     if value is None:
         return ""
+    if field == "request_type_id":
+        from app.models import RequestType
+        choice = session.get(RequestType, value)
+        return choice.name if choice else str(value)
     if field in ("department_id", "room_id"):
         from app.member2_auth.models import Department
         from app.member5_platform.booking import Room
@@ -183,7 +187,7 @@ def record_ticket_history(session, flush_context, instances):
                 if old == new:
                     continue
                 name = {"assigned_to_id": "assigned_to", "department_id": "department",
-                        "room_id": "room"}.get(field, field)
+                        "room_id": "room", "request_type_id": "request type"}.get(field, field)
                 session.add(TicketHistory(ticket=obj, actor_id=actor_id, field=name,
                                           old_value=_display(session, field, old),
                                           new_value=_display(session, field, new)))

@@ -6,6 +6,7 @@
 <a class="btn btn-outline-primary" href="{{ url_for('tickets.edit_ticket', ticket_id=ticket.id) }}">Edit ticket</a>
 <dl class="row mt-4">
 <dt class="col-sm-3">Department</dt><dd class="col-sm-9">{{ ticket.department.name if ticket.department else 'General / no department' }}</dd>
+<dt class="col-sm-3">Request type</dt><dd class="col-sm-9">{{ ticket.request_type.name if ticket.request_type else 'General / no specific request type' }}</dd>
 <dt class="col-sm-3">Building</dt><dd class="col-sm-9">{{ ticket.building or 'Not specified' }}</dd>
 <dt class="col-sm-3">Room or lab</dt><dd class="col-sm-9">{{ ticket.room.name if ticket.room else 'Not specified' }}</dd>
 <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ ticket.category }}</dd>

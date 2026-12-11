@@ -1,6 +1,7 @@
 """Campus choices shared by ticket creation and editing."""
 import re
 from app import db
+from app.models import RequestType
 from app.member2_auth.models import Department
 from app.member5_platform.booking import Room
 
@@ -53,3 +54,25 @@ def location_context(data=None, ticket=None):
             "rooms": [room for room in rooms if room.active or (ticket and ticket.room_id == room.id)],
             "location": {field: str(data.get(field, getattr(ticket, field, "")) or "")
                          for field in ("department_id", "building", "room_id")}}
+
+
+def request_type_values(data, department_id, ticket=None):
+    try:
+        selected = optional_id(data.get("request_type_id", getattr(ticket, "request_type_id", None)))
+    except ValueError:
+        return {}, ["Choose a valid request type."]
+    if selected is None:
+        return {"request_type_id": None}, []
+    row = db.session.get(RequestType, selected)
+    unchanged = ticket is not None and ticket.request_type_id == selected
+    if row is None or row.department_id != department_id or (not row.active and not unchanged):
+        return {}, ["Choose an active request type belonging to the selected department."]
+    return {"request_type_id": selected}, []
+
+
+def request_type_context(data, ticket=None):
+    selected = str(data.get("request_type_id", getattr(ticket, "request_type_id", "")) or "")
+    query = db.select(RequestType).join(Department).order_by(Department.name, RequestType.name)
+    rows = db.session.scalars(query).all()
+    return {"type_options": [row for row in rows if row.active or (ticket and row.id == ticket.request_type_id)],
+            "selected_request_type": selected}

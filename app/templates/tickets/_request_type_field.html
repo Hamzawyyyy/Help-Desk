@@ -1,0 +1,7 @@
+<label class="form-label" for="request_type_id">Request type</label>
+<select class="form-select mb-3" id="request_type_id" name="request_type_id">
+<option value="">General / no specific request type</option>
+{% for item in type_options %}<option value="{{ item.id }}" data-department="{{ item.department_id }}" {% if selected_request_type == item.id|string %}selected{% endif %}>{{ item.department.name }} — {{ item.name }}{% if not item.active %} (inactive, current type){% endif %}</option>{% endfor %}
+</select>
+<p class="small text-muted">Choose a request type from your selected department, or leave it general.</p>
+<script defer src="{{ url_for('static', filename='js/request-types.js') }}"></script>

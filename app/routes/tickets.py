@@ -3,7 +3,8 @@ from flask_login import current_user, login_required
 from app import db
 from app.models import Ticket, User, CATEGORIES, PRIORITIES
 
-from .ticket_options import location_values, location_context
+from .ticket_options import (location_values, location_context,
+                             request_type_values, request_type_context)
 
 tickets = Blueprint("tickets", __name__, url_prefix="/tickets")
 
@@ -34,6 +35,9 @@ def create_ticket():
         campus, campus_errors = location_values(request.form)
         values.update(campus)
         errors.extend(campus_errors)
+        type_values, type_errors = request_type_values(request.form, campus["department_id"])
+        values.update(type_values)
+        errors.extend(type_errors)
         if not errors:
             ticket = Ticket(**values, creator_id=current_user.id, status="Open")
             db.session.add(ticket)
@@ -42,10 +46,12 @@ def create_ticket():
             return redirect(url_for("tickets.ticket_detail", ticket_id=ticket.id))
     data = request.form if request.method == "POST" else request.args
     if request.method == "GET":
-        _, errors = location_values(data)
+        campus, errors = location_values(data)
+        _, type_errors = request_type_values(data, campus["department_id"])
+        errors.extend(type_errors)
     return render_template("tickets/create.html", categories=CATEGORIES,
                            priorities=PRIORITIES, errors=errors,
-                           **location_context(data)), 400 if errors else 200
+                           **location_context(data), **request_type_context(data)), 400 if errors else 200
 
 
 @tickets.get("/<int:ticket_id>")
@@ -104,6 +110,9 @@ def edit_ticket(ticket_id):
         campus, campus_errors = location_values(request.form, ticket)
         values.update(campus)
         errors.extend(campus_errors)
+        type_values, type_errors = request_type_values(request.form, campus["department_id"], ticket)
+        values.update(type_values)
+        errors.extend(type_errors)
         if not errors:
             # Explicit allowlist: creator, status and assignment are not editable here.
             for name, value in values.items():
@@ -114,7 +123,8 @@ def edit_ticket(ticket_id):
     return render_template("tickets/edit.html", ticket=ticket, values=values,
                            categories=CATEGORIES, priorities=PRIORITIES,
                            errors=errors, **location_context(
-                               request.form if request.method == "POST" else None, ticket)
+                               request.form if request.method == "POST" else None, ticket),
+                           **request_type_context(request.form if request.method == "POST" else {}, ticket)
                            ), 400 if errors else 200
 
 

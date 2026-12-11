@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Request types · CampusHub{% endblock %}
+{% block content %}
+<h1>Request types</h1>
+<p>Types belong to a department. Deactivate old types to preserve existing requests.</p>
+{% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+<h2 class="h4">Add a request type</h2>
+<form method="post" class="row g-3 mb-4">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="col-md-5"><label for="name" class="form-label">Name</label><input id="name" class="form-control" name="name" required maxlength="80" value="{{ request.form.get('name', '') if request.endpoint == 'request_types.manage' else '' }}"></div>
+<div class="col-md-5"><label for="type_department" class="form-label">Department</label><select id="type_department" name="department_id" class="form-select" required><option value="">Choose a department</option>{% for department in departments %}<option value="{{ department.id }}">{{ department.name }}</option>{% endfor %}</select></div>
+<div class="col-md-2 align-self-end"><button class="btn btn-primary">Add type</button></div>
+</form>
+<h2 class="h4">Existing types</h2>
+{% for item in request_types %}
+<form method="post" action="{{ url_for('request_types.update', type_id=item.id) }}" class="border rounded p-3 mb-3">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<p class="fw-semibold">{{ item.department.name }}</p>
+<label for="name_{{ item.id }}" class="form-label">Name</label><input id="name_{{ item.id }}" class="form-control mb-2" name="name" value="{{ item.name }}" required maxlength="80">
+<div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="active_{{ item.id }}" name="active" {% if item.active %}checked{% endif %}><label for="active_{{ item.id }}" class="form-check-label">Available for new requests</label></div>
+<button class="btn btn-outline-primary">Save type</button></form>
+{% else %}<p>No request types yet. Add a department first if the list is empty.</p>{% endfor %}
+{% endblock %}

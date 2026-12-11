@@ -36,6 +36,8 @@ class Ticket(db.Model):
     priority = db.Column(db.String(10), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="Open")
     creator_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    request_type_id = db.Column(db.Integer, db.ForeignKey("request_type.id"), nullable=True, index=True)
+    request_type = db.relationship("RequestType")
     department_id = db.Column(db.Integer, db.ForeignKey("department.id"), nullable=True, index=True)
     building = db.Column(db.String(80), nullable=False, default="", server_default="")
     room_id = db.Column(db.Integer, db.ForeignKey("room.id"), nullable=True)
@@ -51,4 +53,16 @@ class Ticket(db.Model):
         db.CheckConstraint("priority IN ('Low', 'Medium', 'High')", name="ticket_priority"),
         db.CheckConstraint("length(trim(title)) BETWEEN 1 AND 200", name="ticket_title_length"),
         db.CheckConstraint("length(trim(description)) BETWEEN 1 AND 10000", name="ticket_description_length"),
+    )
+
+
+class RequestType(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    department_id = db.Column(db.Integer, db.ForeignKey("department.id"), nullable=False)
+    name = db.Column(db.String(80), nullable=False)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    department = db.relationship("Department")
+    __table_args__ = (
+        db.UniqueConstraint("department_id", "name", name="request_type_department_name"),
+        db.CheckConstraint("length(trim(name)) BETWEEN 1 AND 80", name="request_type_name_length"),
     )

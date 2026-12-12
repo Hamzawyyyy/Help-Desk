@@ -6,6 +6,8 @@ from app.models import Ticket, User, CATEGORIES, PRIORITIES
 from .ticket_options import (location_values, location_context,
                              request_type_values, request_type_context)
 
+from .ticket_search import search_tickets
+
 tickets = Blueprint("tickets", __name__, url_prefix="/tickets")
 
 
@@ -21,8 +23,8 @@ def list_tickets():
     query = db.select(Ticket)
     if current_user.role == "user":
         query = query.where(Ticket.creator_id == current_user.id)
-    page = db.paginate(query.order_by(Ticket.created_at.desc(), Ticket.id.desc()), per_page=20)
-    return render_template("tickets/list.html", page=page)
+    context = search_tickets(query)
+    return render_template("tickets/list.html", **context), 400 if context["search_errors"] else 200
 
 
 @tickets.route("/new", methods=["GET", "POST"])

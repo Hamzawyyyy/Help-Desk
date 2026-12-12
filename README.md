@@ -134,3 +134,5 @@ every push and pull request (Python 3.12 and 3.13).
 Ticket department and location setup: [Campus fields](docs/ticket-campus-fields.md).
 
 Request type setup and demo: [Request types](docs/ticket-request-types.md).
+
+Ticket search and filter guide: [Search](docs/ticket-search.md).

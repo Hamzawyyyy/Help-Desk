@@ -1,0 +1,14 @@
+<form method="get" class="border rounded p-3 mb-4" aria-label="Search and filter tickets">
+{% if search_errors %}<div class="alert alert-danger" role="alert"><ul class="mb-0">{% for error in search_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="row g-3">
+<div class="col-md-6"><label for="q" class="form-label">Search title, description or ticket number</label><input class="form-control" id="q" name="q" maxlength="200" value="{{ filters.q }}"></div>
+{% for key, label in [('status','Status'),('priority','Priority'),('category','Category'),('department_id','Department'),('request_type_id','Request type'),('assigned_to_id','Assigned agent'),('room_id','Room or lab')] %}
+<div class="col-md-3"><label class="form-label" for="filter_{{ key }}">{{ label }}</label><select class="form-select" name="{{ key }}" id="filter_{{ key }}"><option value="">All</option>
+{% if key.endswith('_id') %}<option value="none" {% if filters[key] == 'none' %}selected{% endif %}>None / unassigned</option>{% endif %}
+{% for choice in filter_choices[key] %}{% set value = choice.id|string if key.endswith('_id') else choice %}<option value="{{ value }}" {% if filters[key] == value %}selected{% endif %}>{{ choice.username if key == 'assigned_to_id' else choice.name if key.endswith('_id') else choice }}</option>{% endfor %}</select></div>
+{% endfor %}
+<div class="col-md-3"><label for="filter_building" class="form-label">Building (exact name)</label><input class="form-control" id="filter_building" name="building" maxlength="80" value="{{ filters.building }}"></div>
+<div class="col-md-3"><label for="filter_from" class="form-label">Created from (UTC)</label><input type="date" class="form-control" id="filter_from" name="from" value="{{ filters['from'] }}"></div>
+<div class="col-md-3"><label for="filter_to" class="form-label">Created through (UTC)</label><input type="date" class="form-control" id="filter_to" name="to" value="{{ filters.to }}"></div>
+<div class="col-md-3"><label for="sort" class="form-label">Sort</label><select class="form-select" id="sort" name="sort">{% for value,label in sort_choices.items() %}<option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+</div><div class="d-flex gap-2 mt-3"><button class="btn btn-primary">Search tickets</button><a class="btn btn-outline-secondary" href="{{ url_for('tickets.list_tickets') }}">Clear filters</a></div></form>

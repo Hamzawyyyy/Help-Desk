@@ -1,4 +1,5 @@
 import secrets
+import os
 import hmac
 import click
 from flask import Flask, render_template, session, request, abort
@@ -27,6 +28,9 @@ def create_app(test_config=None):
                       SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
     if test_config:
         app.config.update(test_config)
+    app.config.setdefault("ATTACHMENT_ROOT", os.environ.get("ATTACHMENT_ROOT", os.path.join(app.instance_path, "attachments")))
+    app.config.setdefault("ATTACHMENT_MAX_BYTES", 5 * 1024 * 1024)
+    app.config.setdefault("ATTACHMENT_MAX_FILES", 20)
     db.init_app(app)
     login_manager.init_app(app)
 
@@ -38,6 +42,8 @@ def create_app(test_config=None):
 
     @app.before_request
     def protect_forms():
+        if request.endpoint == "ticket_attachments.upload":
+            request.max_content_length = app.config["ATTACHMENT_MAX_BYTES"] + 128 * 1024
         if request.endpoint in app.config.get("CSRF_EXEMPT_ENDPOINTS", ()):
             return  # machine-to-machine endpoints with their own signature check (Member 5's deploy hook)
         if app.config["CSRF_ENABLED"] and request.method == "POST":
@@ -50,6 +56,8 @@ def create_app(test_config=None):
     app.register_blueprint(auth)
     from app.routes.tickets import tickets
     app.register_blueprint(tickets)
+    from app.routes.attachments import attachments
+    app.register_blueprint(attachments)
     from app.routes.request_types import request_types, seed_request_types
     app.register_blueprint(request_types)
     app.cli.add_command(seed_request_types)

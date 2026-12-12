@@ -1,0 +1,16 @@
+<section class="mt-4" aria-labelledby="attachments-heading">
+<h2 class="h4" id="attachments-heading">Attachments</h2>
+<p class="small text-muted">PNG, JPEG or PDF, up to 5 MiB each; up to 20 files per ticket.</p>
+<form method="post" action="{{ url_for('ticket_attachments.upload', ticket_id=ticket.id) }}" enctype="multipart/form-data" class="mb-3">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label class="form-label" for="attachment-file">Attach a file</label>
+<input class="form-control mb-2" type="file" id="attachment-file" name="file" accept=".png,.jpg,.jpeg,.pdf" required>
+<button class="btn btn-outline-primary">Upload attachment</button></form>
+{% for item in ticket.attachments %}
+<div class="border rounded p-3 mb-2">
+<p class="mb-1"><strong>{{ item.filename }}</strong> · {{ (item.size_bytes / 1024)|round(1) }} KiB · {{ item.uploader.username if item.uploader else 'Deleted user' }} · {{ item.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</p>
+{% if item.content_type in ('image/png','image/jpeg') %}<a href="{{ url_for('ticket_attachments.preview', attachment_id=item.id) }}"><img class="img-thumbnail d-block mb-2" style="max-width:180px;max-height:140px" src="{{ url_for('ticket_attachments.preview', attachment_id=item.id) }}" alt="Attachment: {{ item.filename }}" loading="lazy"></a>{% endif %}
+<a href="{{ url_for('ticket_attachments.download', attachment_id=item.id) }}">Download</a>
+{% if current_user.role == 'admin' or current_user.id == item.uploader_id %}<form method="post" action="{{ url_for('ticket_attachments.delete', attachment_id=item.id) }}" class="d-inline ms-3"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger">Remove attachment</button></form>{% endif %}
+</div>{% else %}<p class="text-muted">No attachments yet.</p>{% endfor %}
+</section>

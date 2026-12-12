@@ -66,3 +66,16 @@ class RequestType(db.Model):
         db.UniqueConstraint("department_id", "name", name="request_type_department_name"),
         db.CheckConstraint("length(trim(name)) BETWEEN 1 AND 80", name="request_type_name_length"),
     )
+
+
+class Attachment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ticket_id = db.Column(db.Integer, db.ForeignKey("ticket.id"), nullable=False, index=True)
+    uploader_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    filename = db.Column(db.String(180), nullable=False)
+    storage_key = db.Column(db.String(40), nullable=False, unique=True)
+    content_type = db.Column(db.String(40), nullable=False)
+    size_bytes = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    ticket = db.relationship("Ticket", backref=db.backref("attachments", order_by="Attachment.id", cascade="all, delete-orphan"))
+    uploader = db.relationship("User")

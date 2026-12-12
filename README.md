@@ -136,3 +136,5 @@ Ticket department and location setup: [Campus fields](docs/ticket-campus-fields.
 Request type setup and demo: [Request types](docs/ticket-request-types.md).
 
 Ticket search and filter guide: [Search](docs/ticket-search.md).
+
+Private attachment setup and demo: [Attachments](docs/ticket-attachments.md).

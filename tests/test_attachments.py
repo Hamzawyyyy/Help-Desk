@@ -178,3 +178,17 @@ def test_missing_storage_and_ids_return_404(client,app,users,ticket_id):
     assert client.get("/attachments/999999/download").status_code==404
     assert client.get('/attachments/'+('9'*100)+'/download').status_code==404
     assert upload(client,999999).status_code==404
+
+
+@pytest.mark.parametrize("failure", ["dependency", "unsupported"])
+def test_pdf_parser_support_errors_are_validation_errors(client,app,users,ticket_id,monkeypatch,failure):
+    from pypdf.errors import DependencyError
+    import app.routes.attachments as module
+    def cannot_read(*args,**kwargs):
+        if failure == "dependency":
+            raise DependencyError("optional encryption backend unavailable")
+        raise NotImplementedError("unsupported PDF filter")
+    monkeypatch.setattr(module,"PdfReader",cannot_read)
+    login(client,"owner")
+    assert upload(client,ticket_id,pdf_bytes(),"unsupported.pdf").status_code==302
+    assert rows(app)==[]

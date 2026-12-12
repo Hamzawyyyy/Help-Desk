@@ -7,7 +7,7 @@ from flask import Blueprint, current_app, request, abort, redirect, url_for, fla
 from flask_login import login_required, current_user
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
+from pypdf.errors import PyPdfError, DependencyError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.utils import secure_filename
@@ -54,7 +54,7 @@ def validated_file(file):
             reader = PdfReader(BytesIO(payload), strict=True)
             if reader.is_encrypted or not 1 <= len(reader.pages) <= 200:
                 raise ValueError("Unsupported PDF")
-        except (PdfReadError, ValueError, TypeError, KeyError, RecursionError) as error:
+        except (PyPdfError, DependencyError, ValueError, TypeError, KeyError, RecursionError, NotImplementedError) as error:
             raise ValueError("Choose a valid, unencrypted PDF with 1-200 pages.") from error
         return name, payload, "application/pdf", "pdf"
     expected = "PNG" if extension == "png" else "JPEG"

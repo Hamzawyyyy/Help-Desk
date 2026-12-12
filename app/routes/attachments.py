@@ -38,11 +38,12 @@ def stored_path(row):
 
 
 def validated_file(file):
-    name = secure_filename(file.filename or "")
-    extension = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    original = file.filename or ""
+    extension = original.rsplit(".", 1)[-1].lower() if "." in original else ""
     if extension not in ("png", "jpg", "jpeg", "pdf"):
         raise ValueError("Choose a PNG, JPEG or PDF file.")
-    name = name.rsplit(".", 1)[0][:140] + "." + extension
+    stem = secure_filename(original.rsplit(".", 1)[0]) or "attachment"
+    name = stem[:140] + "." + extension
     limit = current_app.config["ATTACHMENT_MAX_BYTES"]
     payload = file.stream.read(limit + 1)
     if not payload or len(payload) > limit:

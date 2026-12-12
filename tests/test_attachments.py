@@ -192,3 +192,9 @@ def test_pdf_parser_support_errors_are_validation_errors(client,app,users,ticket
     login(client,"owner")
     assert upload(client,ticket_id,pdf_bytes(),"unsupported.pdf").status_code==302
     assert rows(app)==[]
+
+
+def test_non_latin_filename_keeps_valid_extension(client,app,users,ticket_id):
+    login(client,"owner")
+    assert upload(client,ticket_id,name="صورة.png").status_code==302
+    assert len(rows(app))==1 and rows(app)[0][1]=="attachment.png"

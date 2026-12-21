@@ -114,9 +114,7 @@ All data is in the `/data` volume: `helpdesk.db` (accounts, tickets, bookings…
 
 Railway can back up the whole volume: service → **Backups** tab → **Create backup**
 (manual), or choose a backup schedule. A backup is a snapshot of the whole volume, so the
-database, attachments and secret are captured together. Manual backups are limited to 50 %
-of the volume size; availability depends on the Railway plan. Restoring is done from the
-same tab.
+database, attachments and secret are captured together. Availability depends on the Railway plan. The service's Backups tab currently requires a Pro upgrade to create native backups or schedules. The team can instead use the verified database backup command below and retain a private off-volume copy.
 
 ### 6.2 Verified database backup (`db-backup`)
 
@@ -133,11 +131,19 @@ running), opens the copy read-only, runs `PRAGMA integrity_check`, prints the nu
 accounts, tickets and bookings, and deletes the oldest backups beyond `--keep`.
 It is covered by `tests/member2_auth/test_backup.py`.
 
-**On the live site** (needs the Railway CLI, `railway login` and `railway link`):
+**On the live site, using Railway → service → Console** (working directory `/app`):
+
+```sh
+cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments python -m flask --app run db-backup
+```
+
+The resulting file is on the same persistent volume. This verifies a consistent database copy, not protection against loss of the entire volume. Download a private copy using the authenticated Railway Files panel or CLI for independent storage. Avoid exporting the user database into GitHub or other public/shared locations.
+
+**Using the Railway CLI** (`railway login` and `railway link`):
 
 ```sh
 # 1. Make a verified backup inside the running container (written to /data/backups/)
-railway ssh -s <service> -- sh -c 'DATABASE_URL=sqlite:////data/helpdesk.db python -m flask --app run db-backup'
+railway ssh -s <service> -- sh -c 'cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments python -m flask --app run db-backup'
 
 # 2. Download it (volume paths start at the mount point, so /backups/... = /data/backups/...)
 railway volume files list /backups
@@ -153,8 +159,8 @@ If the container says it cannot find `run`, start the command with `cd /app && `
 To back up the attachments too:
 
 ```sh
-railway ssh -s <service> -- tar -czf /data/backups/attachments.tar.gz -C /data attachments
-railway volume files download /backups/attachments.tar.gz ./attachments.tar.gz
+railway ssh -s <service> -- sh -c 'umask 077; tar -czf /data/backups/attachments-$(date -u +%Y%m%d-%H%M%S).tar.gz -C /data attachments'
+railway volume files download /backups/attachments-YYYYMMDD-HHMMSS.tar.gz ./attachments.tar.gz
 ```
 
 > Backups contain everyone's data (including password hashes): keep them private, never
@@ -162,14 +168,11 @@ railway volume files download /backups/attachments.tar.gz ./attachments.tar.gz
 
 ### 6.3 Restoring
 
-1. Make a fresh backup of the current state first (6.1 or 6.2).
-2. Upload the backup to the volume:
-   `railway volume files upload ./helpdesk-backup.db /helpdesk-restore.db`
-3. Check it: `railway ssh -s <service> -- python -m flask --app run db-verify-backup /data/helpdesk-restore.db`
-4. Replace the database and restart:
-   `railway ssh -s <service> -- mv /data/helpdesk-restore.db /data/helpdesk.db`,
-   then **Redeploy** in Railway (the start command runs `db-upgrade` again).
-5. Log in with the demo admin and check the tickets and bookings are back.
+1. Plan a maintenance window; make verified backups of the current database and attachments before making any changes.
+2. Stage the backup in a separate private location. Verify it with `db-verify-backup` and test restoring into a disposable database first.
+3. Stop all application processes that can write to SQLite before replacing a live database. Never move or overwrite the database underneath a running Gunicorn worker. Preserve a rollback copy and handle any SQLite journal/WAL files using SQLite's documented recovery procedures.
+4. Restore the matching attachment snapshot and database while the service is stopped, then start the service with the normal Railway command so migrations run.
+5. Verify login, tickets, bookings and attachment access. No live restore is performed merely to verify a backup.
 
 ### 6.4 Backup verification record
 

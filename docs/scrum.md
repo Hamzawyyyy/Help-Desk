@@ -2,14 +2,14 @@
 
 **Team:** five members · **Recorded:** 21 December 2026
 
-This document is a retrospective Scrum record reconstructed from the issue, pull request and milestone history. The dates below are GitHub activity dates (UTC), not claims of dated meetings or attendance. The contributors listed are the members associated with the recorded work. The repository history remains the source of truth.
+This document is a retrospective Scrum record reconstructed from the issue, pull request and milestone history. The dates below are GitHub activity dates (UTC), not claims of dated meetings or attendance. The contributors listed are the members associated with the recorded work. The repository history remains the source of truth. For the team-provided Tuesday lab summaries, planning and retrospectives, see [the Scrum documentation index](scrum/README.md) and [meeting notes](scrum/meeting-notes.md).
 
 ## 1. Team and responsibilities
 
 | Member | Area | GitHub |
 | --- | --- | --- |
-| Loujina (1) | Frontend, portal, notification centre, reports; Scrum coordination | [Loujinaettman](https://github.com/Loujinaettman) |
-| Jomana (2) | Authentication, campus profiles, departments, account control, technician teams | [Jomanaamr90](https://github.com/Jomanaamr90) |
+| Loujina (1) | Frontend, portal, notification centre, reports; Scrum documentation | [Loujinaettman](https://github.com/Loujinaettman) |
+| Jomana (2) | Team Leader / Scrum Master; authentication, campus profiles, departments, account control, technician teams | [Jomanaamr90](https://github.com/Jomanaamr90) |
 | Hamza (3) | Core tickets, campus locations, request types, search and private attachments; repository integration and hosting | [Hamzawyyyy](https://github.com/Hamzawyyyy) |
 | Fatma (4) | Ticket workflow, status/history, comments, SLA, notes, rating and reopening | [Fatma2422](https://github.com/Fatma2422) |
 | Habiba (5) | Database upgrades, room booking, booking approval, testing and CI/CD | [heshamhabiba277-dot](https://github.com/heshamhabiba277-dot) |
@@ -72,7 +72,7 @@ See [Phase 1 handover](phase1.md) and [readiness evidence](phase1-readiness.md) 
 
 ### 21 December — Final design, operations and submission review
 
-- **Recorded contributors:** Jomana, Fatma, Habiba and Hamza; Scrum coordination assigned to Loujina.
+- **Recorded contributors:** Jomana, Fatma, Habiba and Hamza; Scrum documentation assigned to Loujina; team leadership to Jomana.
 - **Goal:** make the implementation, diagrams, hosted product and submission evidence consistent.
 - **Progress and outcome:** SRS [#81](https://github.com/Hamzawyyyy/Help-Desk/pull/81) closed #75. Use case/activity [#82](https://github.com/Hamzawyyyy/Help-Desk/pull/82), sequence/architecture/component/deployment [#83](https://github.com/Hamzawyyyy/Help-Desk/pull/83) and class/ERD/index [#84](https://github.com/Hamzawyyyy/Help-Desk/pull/84) completed #76. [#85](https://github.com/Hamzawyyyy/Help-Desk/pull/85) corrected an omitted deactivation relationship and optional ticket department wording.
 - **Blocker:** the original production-server proposal could override the verified Railway startup command. [PR #80](https://github.com/Hamzawyyyy/Help-Desk/pull/80) was revised to pin Gunicorn and protect the dashboard-controlled startup; both CI checks passed and it merged on 21 December. Production configuration remains controlled by the Railway dashboard.
@@ -92,7 +92,7 @@ See [Phase 1 handover](phase1.md) and [readiness evidence](phase1-readiness.md) 
 | --- | --- | --- |
 | SRS | Jomana | [#75](https://github.com/Hamzawyyyy/Help-Desk/issues/75), closed |
 | UML and design | Fatma, Habiba, Hamza | [#76](https://github.com/Hamzawyyyy/Help-Desk/issues/76), closed; [UML index](uml/README.md) |
-| Scrum records and milestones | Loujina (coordination); Hamza (repository updates) | [#77](https://github.com/Hamzawyyyy/Help-Desk/issues/77), this retrospective report |
+| Scrum records and milestones | Loujina (documentation); Jomana (Scrum Master); Hamza (repository updates) | [#77](https://github.com/Hamzawyyyy/Help-Desk/issues/77), this retrospective report |
 | Deployment documentation and verification | Jomana (documentation); Hamza (Railway owner); Habiba (CI/CD) | [#78](https://github.com/Hamzawyyyy/Help-Desk/issues/78), in progress; [live CampusHub](https://hearty-recreation-production-4329f668.up.railway.app/) |
 | Final demonstration and submission | All five members | [#79](https://github.com/Hamzawyyyy/Help-Desk/issues/79), pending |
 

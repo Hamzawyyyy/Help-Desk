@@ -24,8 +24,16 @@ def test_gunicorn_version_matches_production():
     assert ">=23" in line and "<24" in line        # production runs gunicorn 23.0.0
 
 
-def test_gunicorn_entry_point_is_a_flask_app():
-    import run                                      # gunicorn loads "run:app"
+def test_gunicorn_entry_point_builds_the_app_with_secure_cookies():
+    # Railway runs: gunicorn 'app:create_app({"SESSION_COOKIE_SECURE": True})'
+    from app import create_app
+    app = create_app({"SESSION_COOKIE_SECURE": True})
+    assert isinstance(app, Flask)
+    assert app.config["SESSION_COOKIE_SECURE"] is True
+
+
+def test_local_entry_point_is_a_flask_app():
+    import run                                      # flask --app run ... and python run.py
     assert isinstance(run.app, Flask)
 
 

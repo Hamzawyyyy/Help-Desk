@@ -179,8 +179,9 @@ railway volume files download /backups/attachments-YYYYMMDD-HHMMSS.tar.gz ./atta
 | Date | Done by | Backup | Integrity check | Rows (user / ticket / booking) | Restore tested |
 |---|---|---|---|---|---|
 | 2026-12-21 22:04 UTC (Dec 22 Cairo) | Hamza | `/data/backups/predeploy-20261221-220434.db` (SQLite online backup) | `ok` | 4 / 2 / 0 | Not performed on production |
+| 2026-12-21 22:37 UTC (Dec 22 Cairo) | Hamza | `/data/backups/helpdesk-20261221-223720.db` (Flask `db-backup`; off-volume copy verified) | `ok` on Railway and downloaded copy | 4 / 2 / 0 | Not performed |
 
-The first record is a live pre-deployment backup made directly with SQLite's online backup API, before the new Flask command was deployed. The matching attachment archive `/data/backups/attachments-20261221-220540.tar.gz` passed `gzip -t` and contained 2 archive members. Both copies are on the Railway volume; an off-volume copy and restore have not been verified.
+The first record is a live pre-deployment backup made directly with SQLite's online backup API, before the new Flask command was deployed. The matching attachment archive `/data/backups/attachments-20261221-220540.tar.gz` passed `gzip -t` and contained 2 archive members. Both original copies are on the Railway volume. The second database backup was downloaded to a local PC and independently checked read-only using Python's SQLite module (`PRAGMA integrity_check` and matching row counts). No restore or off-volume attachment verification was performed.
 
 Fill in one row each time a backup is made and verified.
 

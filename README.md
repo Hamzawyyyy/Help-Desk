@@ -18,7 +18,7 @@ CampusHub is a responsive, Flask-based campus services application for a five-me
 - [System design and UML diagrams](docs/uml/README.md)
 - [Testing and CI](docs/testing.md)
 - [Phase 1 handover](docs/phase1.md)
-- [Scrum summaries and milestones (issue #77)](https://github.com/Hamzawyyyy/Help-Desk/issues/77) — documentation in progress.
+- [Scrum summaries and milestones](docs/scrum.md)
 - [Deployment and verification (issue #78)](https://github.com/Hamzawyyyy/Help-Desk/issues/78)
 - [Final demonstration checklist (issue #79)](https://github.com/Hamzawyyyy/Help-Desk/issues/79)
 - [GitHub project board](https://github.com/users/Hamzawyyyy/projects/1/views/1)

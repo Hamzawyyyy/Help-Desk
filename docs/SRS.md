@@ -55,7 +55,7 @@ CampusHub is a single web application that provides:
 
 - user accounts with roles (student/staff user, technician, administrator);
 - a campus service directory on the home page;
-- service requests ("tickets") linked to a department, request type, building and room;
+- service requests ("tickets") with optional department, request type, building and room information;
 - a support workflow: assignment, status changes, comments, internal notes,
   change history, ratings and reopening;
 - service-level agreement (SLA) deadlines with escalation of overdue requests;
@@ -222,7 +222,7 @@ Owner: the team member who implemented the requirement.
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-TKT-1 | A user shall create a ticket with title (max 200), description (max 10,000), category (General, Technical, Account, Billing) and priority (Low, Medium, High). All four are required. | H |
-| FR-TKT-2 | A ticket shall be linked to a department and may have a request type of that department, a building and a room. Invalid or inactive choices shall be refused. | H |
+| FR-TKT-2 | A ticket may have a department, building and room; a request type is optional and must belong to the selected department. Invalid references and newly selected inactive rooms or request types shall be refused. An existing inactive room or request type may be retained when editing. If a room is selected, its building shall be used and conflicting building choices shall be refused. | H |
 | FR-TKT-3 | Creator, initial status (Open) and timestamps shall be set by the server, not by the form. | H |
 | FR-TKT-4 | A `user` shall see only their own tickets; staff shall see all tickets. Someone else's ticket shall return the same "404 Not found" as a missing ticket. | H |
 | FR-TKT-5 | The ticket list shall show 20 tickets per page, newest first, applying permissions before paging. | H |

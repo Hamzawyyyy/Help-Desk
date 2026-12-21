@@ -126,6 +126,7 @@ classDiagram
     UserProfile "0..*" --> "0..1" Department : belongs to
     User "1" -- "0..*" PasswordResetToken : can reset with
     User "1" -- "0..1" DeactivatedAccount : may be
+    User "0..1" -- "0..*" DeactivatedAccount : deactivates
     User "0..1" -- "0..*" AuditLog : acts in
     User "0..1" -- "0..*" AuditLog : target of
     User "1" -- "0..*" Ticket : creates
@@ -187,6 +188,7 @@ erDiagram
     USER ||--o{ BOOKING : makes
     USER ||--o{ PASSWORD_RESET_TOKEN : has
     USER ||--o| DEACTIVATED_ACCOUNT : has
+    USER |o--o{ DEACTIVATED_ACCOUNT : deactivates
     USER |o--o{ AUDIT_LOG : "actor of"
     USER |o--o{ AUDIT_LOG : "target of"
     USER ||--o{ ATTACHMENT : uploads

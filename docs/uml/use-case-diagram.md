@@ -16,154 +16,61 @@ it is done by CampusHub.
 | Administrator | `admin` | Manages the system; can also do everything a technician does |
 | Scheduler / CLI | – | Commands run by the team or a timer, such as `escalate-overdue` and `db-upgrade` |
 
-Generalisation: **Administrator → Technician** (an admin inherits every technician
-use case), and **Student / Staff → Visitor** (a logged-in user can still do
-everything a visitor can).
+Generalisation: **Administrator → Technician → Student / Staff → Visitor**: each
+actor inherits every use case of the actor it points to (diagram 4).
+
+## Notation (as in CSCI313 Lab 04)
+
+| Symbol | Meaning |
+|---|---|
+| Stick figure | **Actor**: a person or another system that uses CampusHub |
+| Ellipse | **Use case**: something the system does for an actor |
+| Rectangle | **System boundary**: everything inside is done by CampusHub |
+| Solid line | **Association**: the actor takes part in the use case |
+| Dashed arrow «include» | The base use case **always** includes the other one (the arrow points from the base to the included use case) |
+| Dashed arrow «extend» | **Optional** extra behaviour that only happens in some situations (the arrow points from the extension to the base use case) |
+| Hollow triangle | **Generalisation**: the child actor can do everything the parent actor can do |
+
+As the lab notes say, the diagrams do not show the order of events or communication
+between actors; that is shown in the [sequence diagrams](sequence-diagrams.md).
 
 ## Diagrams
 
 The system is large, so the use cases are drawn in three diagrams, one per group
-of actors. The big box in each diagram is the system boundary.
+of actors, plus one diagram for the actor generalisation.
 
 ### 1. Visitor and Student / Staff
 
-```mermaid
-flowchart LR
-    Visitor["🧑 Visitor"]
-    User["🎓 Student / Staff<br/>role: user"]
+![Use case diagram 1 – Visitor and Student / Staff](images/use-case-1-visitor-student.svg)
 
-    subgraph CampusHub["CampusHub system"]
-        UC1(["Browse campus services"])
-        UC2(["Register"])
-        UC3(["Log in / Log out"])
-        UC4(["Forgot / reset password"])
-        UC5(["Manage own profile and password"])
-        UC6(["Create ticket"])
-        UC7(["View, search and edit own tickets"])
-        UC8(["Comment on ticket"])
-        UC9(["Attach files"])
-        UC10(["Rate resolved ticket"])
-        UC11(["Reopen ticket within 7 days"])
-        UC12(["Book room or lab"])
-        UC13(["Cancel own booking"])
-        UC14(["View room calendar"])
-        UC15(["Read notifications"])
-        UC16(["View dashboard"])
-        UC30(["Validate ticket form"])
-        UC31(["Auto-assign technician"])
-        UC32(["Notify affected users"])
-    end
-
-    Visitor --- UC1
-    Visitor --- UC2
-    Visitor --- UC3
-    Visitor --- UC4
-    User --- UC5
-    User --- UC6
-    User --- UC7
-    User --- UC8
-    User --- UC9
-    User --- UC10
-    User --- UC11
-    User --- UC12
-    User --- UC13
-    User --- UC14
-    User --- UC15
-    User --- UC16
-
-    UC6 -.->|"«include»"| UC30
-    UC6 -.->|"«extend» if auto-assign is on"| UC31
-    UC8 -.->|"«include»"| UC32
-    UC10 -.->|"«include»"| UC32
-```
+- «include»: creating a ticket always validates the form; commenting and rating always
+  notify the affected users; booking always checks the booking rules and clashes.
+- «extend»: when automatic assignment is switched on, creating a ticket is extended by
+  assigning the least busy technician.
 
 ### 2. Technician
 
-```mermaid
-flowchart LR
-    Tech["🛠️ Technician<br/>role: support"]
+![Use case diagram 2 – Technician](images/use-case-2-technician.svg)
 
-    subgraph CampusHub["CampusHub system"]
-        UC7(["View, search and edit all tickets"])
-        UC17(["Change ticket status"])
-        UC18(["Assign ticket"])
-        UC19(["Add internal note"])
-        UC20(["View SLA board"])
-        UC21(["View reports"])
-        UC22(["Approve or reject booking"])
-        UC23(["View my assigned tickets"])
-        UC32(["Notify affected users"])
-        UC33(["Escalate overdue tickets"])
-    end
-
-    Tech --- UC7
-    Tech --- UC17
-    Tech --- UC18
-    Tech --- UC19
-    Tech --- UC20
-    Tech --- UC21
-    Tech --- UC22
-    Tech --- UC23
-
-    UC17 -.->|"«include»"| UC32
-    UC18 -.->|"«include»"| UC32
-    UC19 -.->|"«include»"| UC32
-    UC33 -.->|"«extend» when a ticket is overdue"| UC20
-    UC33 -.->|"«include»"| UC32
-```
+- Changing the status, assigning a ticket and adding an internal note always notify the affected users.
+- Escalating overdue tickets extends the SLA board (it only happens when tickets are overdue)
+  and always notifies the technician and the admins.
 
 ### 3. Administrator and Scheduler / CLI
 
-```mermaid
-flowchart LR
-    Admin["🔑 Administrator<br/>role: admin"]
-    Cli["⏱️ Scheduler / CLI"]
+![Use case diagram 3 – Administrator and Scheduler / CLI](images/use-case-3-admin-cli.svg)
 
-    subgraph CampusHub["CampusHub system"]
-        UC24(["Manage users, roles and accounts"])
-        UC35(["Create password reset link"])
-        UC25(["Manage departments and request types"])
-        UC26(["Manage rooms"])
-        UC27(["Manage teams and auto-assignment"])
-        UC36(["View workload"])
-        UC21(["View reports"])
-        UC28(["Export report CSV"])
-        UC29(["View audit log"])
-        UC33(["Escalate overdue tickets"])
-        UC34(["Run database migrations"])
-        UC37(["Record audit entry"])
-    end
+- The **Scheduler / CLI** is a non-human actor (like the "Bank" actor in the lab example):
+  commands run by the team or a timer, such as `escalate-overdue` and `db-upgrade`.
+- Creating a password reset link and exporting the report as CSV are optional extensions;
+  managing users always records an audit entry, and managing teams includes viewing the workload.
 
-    Admin --- UC24
-    Admin --- UC25
-    Admin --- UC26
-    Admin --- UC27
-    Admin --- UC21
-    Admin --- UC29
-    Cli --- UC33
-    Cli --- UC34
+### 4. Actor generalisation
 
-    UC35 -.->|"«extend»"| UC24
-    UC24 -.->|"«include»"| UC37
-    UC27 -.->|"«include»"| UC36
-    UC28 -.->|"«extend»"| UC21
-```
+![Actor generalisation](images/use-case-actor-generalisation.svg)
 
-> GitHub draws these diagrams automatically from the Mermaid code.
-> Ovals are use cases and solid lines connect an actor to what it can do.
-> Dashed arrows show «include» (always happens as part of the use case) and
-> «extend» (optional extra behaviour, only in some situations).
-> The administrator can also do every technician use case (diagram 2), and the
-> student can do every visitor use case, as the generalisation diagram shows.
-
-### Actor generalisation
-
-```mermaid
-flowchart BT
-    Admin["🔑 Administrator"] -->|"is a"| Tech["🛠️ Technician"]
-    Tech -->|"is a"| User["🎓 Student / Staff"]
-    User -->|"is a"| Visitor["🧑 Visitor"]
-```
+The administrator can do every technician use case (diagram 2), the technician every
+student / staff use case, and a logged-in user everything a visitor can do.
 
 ## Main use case descriptions
 

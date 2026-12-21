@@ -439,13 +439,15 @@ None. The system runs on standard cloud or personal computers.
 | FR-RPT-1 … 2 | Member 1 – Loujina | `tests/member1_frontend/test_reports.py` |
 | FR-BKG-1 … 7 | Member 5 – Habiba | `tests/member5_testing/test_booking.py`, `test_booking_approval.py` |
 | FR-OPS-1, FR-OPS-5 | Member 5 – Habiba | `tests/member5_testing/test_migrations.py`, `test_deploy.py` |
-| FR-OPS-2 | Member 2 – Jomana | `tests/member2_auth/test_production_server.py` |
+| FR-OPS-2 | Member 2 – Jomana | Production-server test proposed in PR #80 (pending integration); Railway currently runs `db-upgrade` before starting Gunicorn. |
 | End-to-end journeys | Member 5 – Habiba | `tests/member5_testing/test_integration.py`, `test_phase2_journey.py` |
 | FR-OPS-4 | Member 5 – Habiba | `.github/workflows/tests.yml`, `.github/workflows/deploy.yml` |
 
 ---
 
 ## 8. Appendix
+
+See the [UML and system design diagrams](uml/README.md) for the detailed class, entity-relationship, use case, activity, sequence, component and deployment models.
 
 ### 8.1 Ticket status diagram
 

@@ -1,6 +1,29 @@
-# HelpDesk
+# CampusHub — Campus Services Portal
 
-Support Ticket Management System for a five-member Software Engineering project.
+CampusHub is a responsive, Flask-based campus services application for a five-member Software Engineering project. It builds on HelpDesk to let students and staff report problems, track service requests, and book rooms and labs. Technicians resolve requests; administrators manage the campus, accounts, reporting, and service operations.
+
+**Live application:** [CampusHub](https://hearty-recreation-production-4329f668.up.railway.app/)
+
+## Phase 2 features
+
+- Campus profiles, departments, request types, building and room selection, technician teams and auto-assignment.
+- Ticket creation, editing, assignment, status history, search and filters, and private image/PDF attachments.
+- SLA deadlines and escalation, internal notes, satisfaction ratings and reopening.
+- Responsive portal, notifications, reports and CSV export.
+- Room and lab booking, calendars, approval, migrations and automated testing.
+
+## Project documentation
+
+- [Software requirements specification (SRS)](docs/SRS.md)
+- [System design and UML diagrams](docs/uml/README.md)
+- [Testing and CI](docs/testing.md)
+- [Phase 1 handover](docs/phase1.md)
+- [Scrum summaries and milestones (issue #77)](https://github.com/Hamzawyyyy/Help-Desk/issues/77) — documentation in progress.
+- [Deployment and verification (issue #78)](https://github.com/Hamzawyyyy/Help-Desk/issues/78)
+- [Final demonstration checklist (issue #79)](https://github.com/Hamzawyyyy/Help-Desk/issues/79)
+- [GitHub project board](https://github.com/users/Hamzawyyyy/projects/1/views/1)
+
+The live service is connected to `main` on Railway with Wait for CI enabled, HTTPS, a Gunicorn production server and a persistent `/data` volume for the database and attachments. No credentials are published in this repository.
 
 ## Local setup (Windows / Python 3.12)
 
@@ -49,7 +72,7 @@ their own contributions. This repository does not attribute work to absent membe
 
 ## Ticket creation and viewing demo
 
-1. Run `init-db` again after pulling this feature so the Ticket table exists.
+1. Run `db-upgrade` after pulling to create and migrate the tables.
 2. Register and log in as a regular user.
 3. Choose **Create ticket**, enter a title and description, select a category and
    priority, and submit. The detail page shows the saved ticket with Open status.
@@ -72,9 +95,8 @@ IDs. POSTs require a valid session CSRF token. List queries apply permissions
 before pagination. Templates extend the existing Bootstrap layout.
 
 Status transitions, comments and change history are provided by Member 4's workflow panel on the ticket page.
-Deployment remains future work.
-Editing and assignment use the existing shared schema; no database migration is needed. Coordinate schema changes with Members 2
-and 4; `init-db` is not a migration system.
+The Phase 2 application is hosted on Railway (see live link above).
+Editing and assignment use the existing shared schema. Coordinate schema changes with the team and use `db-upgrade` for migrations.
 
 See [Phase 1 evidence and handover](docs/phase1.md) for implementation boundaries,
 acceptance checks and the remaining team requirements.

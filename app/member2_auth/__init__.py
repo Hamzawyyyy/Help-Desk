@@ -19,3 +19,6 @@ def init_app(app):
     app.cli.add_command(seed_demo)
     app.cli.add_command(set_role)
     app.cli.add_command(seed_campus)
+    from .backup import db_backup_command, db_verify_backup_command
+    app.cli.add_command(db_backup_command)
+    app.cli.add_command(db_verify_backup_command)

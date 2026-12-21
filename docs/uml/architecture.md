@@ -108,14 +108,14 @@ flowchart LR
 
     subgraph Railway["Railway cloud"]
         subgraph Service["CampusHub service (Linux container)"]
-            Gun["gunicorn, 2 workers<br/>gunicorn.conf.py runs migrations at start"]
-            App["Flask app run:app"]
+            Gun["Gunicorn, 1 worker / 2 threads<br/>startup runs db-upgrade and seed commands"]
+            App["Flask app factory with secure session cookies"]
         end
         subgraph Volume["Persistent volume"]
             DBF[("helpdesk.db")]
             AttF[("attachments/")]
         end
-        Vars["Environment variables<br/>SECRET_KEY, DATABASE_URL, ATTACHMENT_ROOT"]
+        Vars["Startup exports runtime variables<br/>SECRET_KEY, DATABASE_URL, ATTACHMENT_ROOT"]
     end
 
     Br <-->|"HTTPS"| Gun
@@ -131,8 +131,8 @@ flowchart LR
 
 - The database and the attachments live on a **persistent volume**, so they survive
   restarts and new deployments.
-- Secrets are **environment variables** on Railway; they are never stored in the repository.
-- Railway only switches to a new version after its health check on `/` succeeds,
+- The startup command generates a long random secret if needed, stores it privately on the volume and exports it at runtime; neither the value nor demo passwords are stored in the repository. The database is `/data/helpdesk.db` and attachments are `/data/attachments`.
+- Railway has Wait for CI enabled on `main`. It only switches to a new version after its health check on `/` succeeds,
   so a broken deployment does not replace the working site.
 - Hosting choice: Azure for Students rejected the university e-mail domain and
   Heroku (the remaining Student Pack host) needs a credit card, so the team uses Railway (see issue #78).

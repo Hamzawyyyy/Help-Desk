@@ -153,12 +153,66 @@ sequenceDiagram
         GA-->>GH: Red check, nothing is deployed
     else Tests pass
         GA-->>GH: Green check
-        GH->>RW: Deploy the new main commit
+        GH->>RW: Deploy main (Railway Wait for CI)
         RW->>RW: Build and install requirements
-        RW->>G: Start gunicorn run:app
-        G->>G: Apply pending database migrations
+        RW->>RW: Check /data mount, export runtime variables
+        RW->>RW: Apply db-upgrade and seed campus data
+        RW->>G: Start Gunicorn (one worker, two threads)
         RW->>G: Health check GET /
         G-->>RW: 200 OK
         RW-->>Dev: New version is live, old one is stopped
+    end
+```
+
+## 6. Ticket editing and assignment
+
+```mermaid
+sequenceDiagram
+    actor U as Authorized user
+    participant B as Browser
+    participant T as Tickets blueprint
+    participant DB as SQLite
+    U->>B: Edit ticket or select technician
+    B->>T: POST /tickets/ID/edit or /tickets/ID/assign
+    T->>T: Verify login, CSRF and role
+    T->>DB: Load visible ticket
+    alt Missing or another user's private ticket
+        T-->>B: 404 Not Found
+    else Regular user attempts assignment
+        T-->>B: 403 Forbidden
+    else Authorized action
+        T->>T: Validate editable fields or support agent
+        alt Invalid input
+            T-->>B: 400 with validation messages
+        else Valid input
+            T->>DB: Commit update and preserve creator/status
+            T-->>B: Redirect to ticket details
+        end
+    end
+```
+
+## 7. Private attachment download
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant B as Browser
+    participant A as Attachments blueprint
+    participant DB as SQLite
+    participant F as Private attachment storage
+    U->>B: Select Download
+    B->>A: GET /attachments/ID/download
+    A->>A: Require login and permitted role
+    A->>DB: Fetch attachment and verify ticket visibility
+    alt Missing metadata or unauthorized ticket
+        A-->>B: 404 Not Found
+    else Ticket visible
+        A->>F: Resolve validated storage key inside private directory
+        alt Missing file
+            A-->>B: 404 Not Found
+        else File exists
+            F-->>A: File contents
+            A-->>B: Download with private, no-store headers
+        end
     end
 ```

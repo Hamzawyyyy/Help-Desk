@@ -1,19 +1,21 @@
 # Scrum Meeting Notes – CampusHub
 
-The team met in every **Tuesday lab session**. Each meeting had three parts:
+These team-provided retrospective notes were compiled for submission on 21 December 2026 and organized around the reported Tuesday lab schedule. They are not contemporaneous minutes or independently verified attendance records. GitHub merge dates and actual board iterations are recorded in [Scrum evidence and project tracking](../scrum.md).
+
+The planned review format has three parts:
 
 1. **Sprint review** – what was finished and merged since the last meeting;
 2. **Sprint planning** – the goal and the issues for the next week, and who takes each one;
 3. **Blockers** – problems that stop someone, and who helps.
 
-The "Done since the last meeting" lists come from the merged pull requests on GitHub.
+The progress lists reference merged pull requests on GitHub; lab-planning checkpoints and repository timestamps are distinct.
 
 
 ---
 
 ## Meeting 1 – Tuesday 3 November 2026 (start of Sprint 1)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review**
 - Repository created and project foundation merged (#1): Flask app structure,
@@ -33,7 +35,7 @@ The "Done since the last meeting" lists come from the merged pull requests on Gi
 
 ## Meeting 2 – Tuesday 10 November 2026 (Sprint 1 review, Sprint 2 planning)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review**
 - Foundation in place on `main`.
@@ -49,7 +51,7 @@ The "Done since the last meeting" lists come from the merged pull requests on Gi
 
 ## Meeting 3 – Tuesday 17 November 2026 (Sprint 2 review, Sprint 3 planning)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review**
 - #4 user authentication and #5 ticket creation merged (Hamza).
@@ -74,7 +76,7 @@ features (#13, #15, #16, #18, #21, #22, #25, #26).
 
 ## Meeting 4 – Tuesday 1 December 2026 (Phase 1 discussion, Sprints 3–4 review, Sprint 5 planning)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review – Phase 1 delivered**
 - Jomana: #13 role management, #15 demo accounts, #29 README fixes, #32 my assigned tickets.
@@ -102,7 +104,7 @@ features (#13, #15, #16, #18, #21, #22, #25, #26).
 
 ## Meeting 5 – Tuesday 8 December 2026 (Sprint 5 review, Sprint 6 planning)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review**
 - Jomana: #34 campus profiles, #36 password reset and account controls, #38 technician teams.
@@ -121,13 +123,13 @@ features (#13, #15, #16, #18, #21, #22, #25, #26).
 
 ## Meeting 6 – Tuesday 15 December 2026 (Sprint 6 review, Sprint 7 planning)
 
-**Attendees:** all five members (Jomana, Loujina, Hamza, Fatma, Habiba)
+**Team:** Jomana, Loujina, Hamza, Fatma, Habiba (individual attendance not independently recorded)
 
 **Sprint review**
 - Habiba: #52 migrations, #54 room booking, #56 booking approval, #58 CI/CD deploy hook, #63 deploy test fix.
 - Jomana: #60 department details. Loujina: #64 Create ticket on the home page, #66 show/hide password.
 - Hamza: #68 departments and locations, #70 request types, #72 search and filters, #74 attachments.
-- All features finished; about 490 automated tests passing in GitHub Actions.
+- All core features finished; the last feature CI reported 486 passing tests in GitHub Actions.
 
 **Sprint planning – Sprint 7 goal: documentation, deployment and discussion readiness**
 - Live deployment using the GitHub Student Developer Pack (#78).
@@ -146,16 +148,16 @@ features (#13, #15, #16, #18, #21, #22, #25, #26).
 - Azure for Students rejected the university e-mail domain and Heroku needs a credit
   card, so the team deployed on **Railway** instead (Hamza), with automatic deployment
   after CI and a persistent volume for the database.
-- Production server with gunicorn and automatic migrations (Jomana).
+- Railway startup configured by Hamza with Gunicorn and automatic migrations; Jomana's #80 pins the production Gunicorn dependency and protects the existing dashboard startup command.
 - SRS merged (#81); UML diagrams merged (#82 Fatma, #83 Habiba, #84 Hamza, with the README update);
   Scrum records opened as a pull request.
 
 ---
 
-## Meeting 7 – Phase 2 discussion (final lab session) – ✏️ date
+## Phase 2 discussion — future record (date to be confirmed)
 
-**Attendees:** ✏️
+**Attendees:** record after discussion
 
-**Sprint review – Phase 2 delivered:** ✏️ (to be filled in after the discussion)
+**Sprint review – Phase 2 delivered:** to be filled in after the discussion
 
-**Feedback from the discussion:** ✏️ (to be filled in after the discussion)
+**Feedback from the discussion:** to be filled in after the discussion

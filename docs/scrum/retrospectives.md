@@ -3,7 +3,7 @@
 A retrospective looks back at a phase and asks three questions:
 **What went well? What should we improve? What will we do differently?**
 
-The points come from the team's own feedback and from the project history on GitHub.
+These retrospective observations are team-provided summaries; dated repository evidence is available in [the Scrum activity record](../scrum.md). The sprint numbers refer to lab-planning windows rather than literal board iterations.
 
 ## Phase 1 retrospective (Sprints 1–4)
 
@@ -32,9 +32,9 @@ The points come from the team's own feedback and from the project history on Git
 
 ### What went well
 - Every member delivered at least two Phase 2 features, each in its own branch and pull request.
-- The test suite grew to about 490 tests, including end-to-end journeys across all members' features.
+- The test suite grew to 486 tests at the final feature merge, including end-to-end journeys across all members' features.
 - Review comments (for example on technician teams and password reset) were fixed before merging.
-- Everyone did their work fully and on time.
+- All members delivered their assigned core features; documentation and final verification continued after feature completion.
 
 ### What we should improve
 - The deployment was left until the end, and the chosen Student Pack host (Azure)

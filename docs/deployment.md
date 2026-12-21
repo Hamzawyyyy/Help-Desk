@@ -134,7 +134,7 @@ It is covered by `tests/member2_auth/test_backup.py`.
 **On the live site, using Railway → service → Console** (working directory `/app`):
 
 ```sh
-cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments python -m flask --app run db-backup
+cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments /app/.venv/bin/python -m flask --app run db-backup
 ```
 
 The resulting file is on the same persistent volume. This verifies a consistent database copy, not protection against loss of the entire volume. Download a private copy using the authenticated Railway Files panel or CLI for independent storage. Avoid exporting the user database into GitHub or other public/shared locations.
@@ -143,7 +143,7 @@ The resulting file is on the same persistent volume. This verifies a consistent 
 
 ```sh
 # 1. Make a verified backup inside the running container (written to /data/backups/)
-railway ssh -s <service> -- sh -c 'cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments python -m flask --app run db-backup'
+railway ssh -s <service> -- sh -c 'cd /app && umask 077 && test -f /data/helpdesk.db && DATABASE_URL=sqlite:////data/helpdesk.db ATTACHMENT_ROOT=/data/attachments /app/.venv/bin/python -m flask --app run db-backup'
 
 # 2. Download it (volume paths start at the mount point, so /backups/... = /data/backups/...)
 railway volume files list /backups
@@ -178,7 +178,9 @@ railway volume files download /backups/attachments-YYYYMMDD-HHMMSS.tar.gz ./atta
 
 | Date | Done by | Backup | Integrity check | Rows (user / ticket / booking) | Restore tested |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-21 22:04 UTC (Dec 22 Cairo) | Hamza | `/data/backups/predeploy-20261221-220434.db` (SQLite online backup) | `ok` | 4 / 2 / 0 | Not performed on production |
+
+The first record is a live pre-deployment backup made directly with SQLite's online backup API, before the new Flask command was deployed. The matching attachment archive `/data/backups/attachments-20261221-220540.tar.gz` passed `gzip -t` and contained 2 archive members. Both copies are on the Railway volume; an off-volume copy and restore have not been verified.
 
 Fill in one row each time a backup is made and verified.
 

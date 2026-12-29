@@ -10,6 +10,8 @@ them with multiplicities (`1`, `0..1`, `0..*`).
 - A filled diamond (`*--`) is a composition: the part cannot exist without the
   whole, and it is deleted with it (for example a Ticket's attachments).
 
+Foreign-key attributes are represented by the class relationships; the ER diagram lists every database column, including foreign keys.
+
 ## 1. Class diagram
 
 ```mermaid
@@ -37,6 +39,7 @@ classDiagram
         +str icon
     }
     class PasswordResetToken {
+        +int id
         +str token_hash
         +datetime expires_at
         +datetime used_at
@@ -45,6 +48,7 @@ classDiagram
         +datetime deactivated_at
     }
     class AuditLog {
+        +int id
         +str action
         +str details
         +datetime created_at
@@ -65,24 +69,30 @@ classDiagram
         +datetime updated_at
     }
     class RequestType {
+        +int id
         +str name
         +bool active
     }
     class Attachment {
+        +int id
         +str filename
         +str storage_key
         +str content_type
         +int size_bytes
+        +datetime created_at
     }
     class Comment {
+        +int id
         +str body
         +datetime created_at
     }
     class InternalNote {
+        +int id
         +str body
         +datetime created_at
     }
     class TicketHistory {
+        +int id
         +str field
         +str old_value
         +str new_value
@@ -91,17 +101,20 @@ classDiagram
     class TicketRating {
         +int stars
         +str feedback
+        +datetime created_at
     }
     class TicketEscalation {
         +datetime escalated_at
         +str reason
     }
     class Notification {
+        +int id
         +str message
         +datetime created_at
         +datetime read_at
     }
     class Room {
+        +int id
         +str name
         +str building
         +str kind
@@ -110,10 +123,13 @@ classDiagram
         +bool needs_approval
     }
     class Booking {
+        +int id
         +datetime start_at
         +datetime end_at
         +str purpose
         +str status
+        +datetime created_at
+        +datetime decided_at
         +str decision_note
     }
     class SchemaMigration {
@@ -201,36 +217,130 @@ erDiagram
 
     USER {
         int id PK
-        string username UK
-        string email UK
-        string password_hash
-        string role
+        varchar(80) username UK
+        varchar(254) email UK
+        varchar(255) password_hash
+        varchar(20) role
     }
-    TICKET {
-        int id PK
-        string title
-        text description
-        string category
-        string priority
-        string status
-        int creator_id FK
-        int assigned_to_id FK
-        int department_id FK
-        int request_type_id FK
-        int room_id FK
-        datetime created_at
+    USER_PROFILE {
+        int user_id PK, FK
+        varchar(10) user_type
+        varchar(20) university_id
+        varchar(20) phone
+        int department_id FK "null"
     }
     DEPARTMENT {
         int id PK
-        string name UK
-        string description
-        string icon
+        varchar(80) name UK
+        varchar(200) description
+        varchar(8) icon
+    }
+    DEACTIVATED_ACCOUNT {
+        int user_id PK, FK
+        datetime deactivated_at
+        int deactivated_by_id FK "null"
+    }
+    PASSWORD_RESET_TOKEN {
+        int id PK
+        int user_id FK
+        varchar(64) token_hash UK
+        datetime expires_at
+        datetime used_at "null"
+    }
+    AUDIT_LOG {
+        int id PK
+        int actor_id FK "null"
+        int target_id FK "null"
+        varchar(40) action
+        varchar(200) details
+        datetime created_at
+    }
+    SETTING {
+        varchar(40) key PK
+        varchar(40) value
+    }
+    TICKET {
+        int id PK
+        varchar(200) title
+        text description
+        varchar(30) category
+        varchar(10) priority
+        varchar(20) status
+        int creator_id FK
+        int request_type_id FK "null"
+        int department_id FK "null"
+        varchar(80) building
+        int room_id FK "null"
+        int assigned_to_id FK "null"
+        datetime created_at
+        datetime updated_at
+    }
+    REQUEST_TYPE {
+        int id PK
+        int department_id FK
+        varchar(80) name
+        boolean active
+    }
+    ATTACHMENT {
+        int id PK
+        int ticket_id FK
+        int uploader_id FK
+        varchar(180) filename
+        varchar(40) storage_key UK
+        varchar(40) content_type
+        int size_bytes
+        datetime created_at
+    }
+    COMMENT {
+        int id PK
+        int ticket_id FK
+        int author_id FK
+        text body
+        datetime created_at
+    }
+    INTERNAL_NOTE {
+        int id PK
+        int ticket_id FK
+        int author_id FK
+        text body
+        datetime created_at
+    }
+    TICKET_HISTORY {
+        int id PK
+        int ticket_id FK
+        int actor_id FK "null"
+        varchar(30) field
+        varchar(200) old_value
+        varchar(200) new_value
+        datetime created_at
+    }
+    TICKET_RATING {
+        int ticket_id PK, FK
+        int rater_id FK
+        int stars
+        varchar(500) feedback
+        datetime created_at
+    }
+    TICKET_ESCALATION {
+        int ticket_id PK, FK
+        datetime escalated_at
+        varchar(200) reason
+    }
+    NOTIFICATION {
+        int id PK
+        int user_id FK
+        int ticket_id FK "null"
+        varchar(200) message
+        datetime created_at
+        datetime read_at "null"
     }
     ROOM {
         int id PK
-        string name UK
-        string kind
+        varchar(80) name UK
+        varchar(80) building
+        varchar(10) kind
         int capacity
+        boolean active
         boolean needs_approval
     }
     BOOKING {
@@ -239,6 +349,17 @@ erDiagram
         int user_id FK
         datetime start_at
         datetime end_at
-        string status
+        varchar(200) purpose
+        varchar(20) status
+        datetime created_at
+        int decided_by_id FK "null"
+        datetime decided_at "null"
+        varchar(200) decision_note
+    }
+    SCHEMA_MIGRATION {
+        varchar(80) id PK
+        varchar(200) description
+        datetime applied_at
     }
 ```
+

@@ -72,6 +72,51 @@ of actors, plus one diagram for the actor generalisation.
 The administrator can do every technician use case (diagram 2), the technician every
 student / staff use case, and a logged-in user everything a visitor can do.
 
+## Use case label reference
+
+The UC identifiers correspond to the labels on the existing diagrams and to the detailed descriptions below.
+
+| ID | Use case | Diagram |
+|---|---|---|
+| UC1 | Browse campus services | 1 |
+| UC2 | Register | 1 |
+| UC3 | Log in / Log out | 1 |
+| UC4 | Forgot / reset password | 1 |
+| UC5 | Manage own profile and password | 1 |
+| UC6 | Create ticket | 1 |
+| UC7 | View, search and edit tickets (own/all according to role) | 1, 2 |
+| UC8 | Comment on ticket | 1 |
+| UC9 | Attach files | 1 |
+| UC10 | Rate resolved ticket | 1 |
+| UC11 | Reopen ticket within 7 days | 1 |
+| UC12 | Book room or lab | 1 |
+| UC13 | Cancel own booking | 1 |
+| UC14 | View room calendar | 1 |
+| UC15 | Read notifications | 1 |
+| UC16 | View dashboard | 1 |
+| UC17 | Change ticket status | 2 |
+| UC18 | Assign ticket | 2 |
+| UC19 | Add internal note | 2 |
+| UC20 | View SLA board | 2 |
+| UC21 | View reports | 2, 3 |
+| UC22 | Approve or reject booking | 2 |
+| UC23 | View my assigned tickets | 2 |
+| UC24 | Manage users, roles and accounts | 3 |
+| UC25 | Manage departments and request types | 3 |
+| UC26 | Manage rooms | 3 |
+| UC27 | Manage teams and auto-assignment | 3 |
+| UC28 | Export report CSV | 3 |
+| UC29 | View audit log | 3 |
+| UC30 | Validate ticket form | 1 |
+| UC31 | Auto-assign technician | 1 |
+| UC32 | Notify affected users | 1, 2 |
+| UC33 | Escalate overdue tickets | 2, 3 |
+| UC34 | Run database migrations | 3 |
+| UC35 | Create password reset link | 3 |
+| UC36 | View workload | 3 |
+| UC37 | Record audit entry | 3 |
+| UC38 | Check booking rules and clashes | 1 |
+
 ## Main use case descriptions
 
 ### UC6 – Create ticket
@@ -112,3 +157,4 @@ student / staff use case, and a logged-in user everything a visitor can do.
 | Precondition | A pending booking that has not started and that belongs to someone else |
 | Main flow | 1. The technician opens **Booking requests**. 2. Chooses approve, or reject with a reason. 3. The booking becomes **confirmed** or **rejected**. |
 | Alternative flow | 2a. Rejecting without a reason (at least 3 characters) is refused. 2b. Deciding on one's own booking is refused. |
+
